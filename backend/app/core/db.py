@@ -2,7 +2,7 @@ from sqlmodel import Session, create_engine, select
 
 from app import crud
 from app.core.config import settings
-from app.models import User, UserCreate
+from app.models import DEFAULT_AVATAR_ID, Avatar, User, UserCreate
 
 engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 
@@ -13,13 +13,19 @@ engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 
 
 def init_db(session: Session) -> None:
-    # Tables should be created with Alembic migrations
-    # But if you don't want to use migrations, create
-    # the tables un-commenting the next lines
-    # from sqlmodel import SQLModel
-
-    # This works because the models are already imported and registered from app.models
-    # SQLModel.metadata.create_all(engine)
+    # Tables should be created with Alembic migrations.
+    default_avatar = session.get(Avatar, DEFAULT_AVATAR_ID)
+    if not default_avatar:
+        session.add(
+            Avatar(
+                id=DEFAULT_AVATAR_ID,
+                name="Default",
+                description="Default avatar",
+                price=0,
+                texture_url="",
+            )
+        )
+        session.commit()
 
     user = session.exec(
         select(User).where(User.email == settings.FIRST_SUPERUSER)
