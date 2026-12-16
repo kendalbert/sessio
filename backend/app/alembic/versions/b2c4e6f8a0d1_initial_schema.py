@@ -30,7 +30,7 @@ def upgrade():
     )
     op.create_table(
         'environments',
-        sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
         sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=False),
         sa.Column('description', sqlmodel.sql.sqltypes.AutoString(length=200), nullable=True),
         sa.PrimaryKeyConstraint('id'),
@@ -85,7 +85,7 @@ def upgrade():
     )
     op.create_table(
         'bodyparts',
-        sa.Column('disability_id', postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column('disability_id', sa.Integer(), nullable=False),
         sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=False),
         sa.Column('description', sqlmodel.sql.sqltypes.AutoString(length=200), nullable=True),
         sa.ForeignKeyConstraint(['disability_id'], ['environments.id'], ondelete='CASCADE'),
@@ -98,9 +98,17 @@ def upgrade():
         sa.Column('created_at', sa.DateTime(timezone=True), nullable=True),
         sa.Column('session_duration_min', sa.Integer(), nullable=False),
         sa.Column('participant_count', sa.Integer(), nullable=False),
+        sa.Column('code', sqlmodel.sql.sqltypes.AutoString(length=4), nullable=False),
         sa.ForeignKeyConstraint(['host_user_id'], ['user.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id'),
     )
+    op.create_table(
+        '_counters',
+        sa.Column('name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+        sa.Column('value', sa.Integer(), nullable=False),
+        sa.PrimaryKeyConstraint('name'),
+    )
+    op.execute("INSERT INTO _counters (name, value) VALUES ('rooms', 0)")
     op.create_table(
         'room_participants',
         sa.Column('room_id', postgresql.UUID(as_uuid=True), nullable=False),
@@ -126,7 +134,7 @@ def upgrade():
     op.create_table(
         'movement_environments',
         sa.Column('movement_id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('environment_id', postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column('environment_id', sa.Integer(), nullable=False),
         sa.ForeignKeyConstraint(['environment_id'], ['environments.id'], ondelete='CASCADE'),
         sa.ForeignKeyConstraint(['movement_id'], ['movements.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('movement_id', 'environment_id'),
@@ -150,7 +158,7 @@ def upgrade():
     op.create_table(
         'user_disabilities',
         sa.Column('user_id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('disability_id', postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column('disability_id', sa.Integer(), nullable=False),
         sa.ForeignKeyConstraint(['disability_id'], ['environments.id'], ondelete='CASCADE'),
         sa.ForeignKeyConstraint(['user_id'], ['user.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('user_id', 'disability_id'),
@@ -158,6 +166,7 @@ def upgrade():
 
 
 def downgrade():
+    op.drop_table('_counters')
     op.drop_table('user_disabilities')
     op.drop_table('unlocked_avatars')
     op.drop_table('unlocked_badges')

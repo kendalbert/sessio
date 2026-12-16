@@ -2,7 +2,7 @@ from sqlmodel import Session, create_engine, select
 
 from app import crud
 from app.core.config import settings
-from app.models import DEFAULT_AVATAR_ID, Avatar, User, UserCreate
+from app.models import DEFAULT_AVATAR_ID, Avatar, User, UserCreate, _Counter
 
 engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 
@@ -14,6 +14,10 @@ engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 
 def init_db(session: Session) -> None:
     # Tables should be created with Alembic migrations.
+    if session.get(_Counter, "rooms") is None:
+        session.add(_Counter(name="rooms", value=0))
+        session.commit()
+
     default_avatar = session.get(Avatar, DEFAULT_AVATAR_ID)
     if not default_avatar:
         session.add(
@@ -22,7 +26,7 @@ def init_db(session: Session) -> None:
                 name="Default",
                 description="Default avatar",
                 price=0,
-                texture_url="",
+                texture_url="example.com/default.png",
             )
         )
         session.commit()

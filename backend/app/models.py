@@ -3,8 +3,9 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import EmailStr
-from sqlalchemy import JSON
-from sqlmodel import Field, Relationship, SQLModel
+from sqlalchemy import JSON, event, insert, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Field, Relationship, SQLModel, col
 
 DEFAULT_AVATAR_ID = uuid.UUID(int=0)
 
@@ -150,7 +151,7 @@ class Item(ItemBase, table=True):
 class BodyPart(SQLModel, table=True):
     __tablename__ = "bodyparts"
 
-    disability_id: uuid.UUID = Field(foreign_key="environments.id", primary_key=True, ondelete="CASCADE")
+    disability_id: int = Field(foreign_key="environments.id", primary_key=True, ondelete="CASCADE")
     name: str = Field(max_length=30)
     description: str | None = Field(default=None, max_length=200)
 
@@ -161,7 +162,7 @@ class BodyPart(SQLModel, table=True):
 class Environment(SQLModel, table=True):
     __tablename__ = "environments"
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
     name: str = Field(max_length=30)
     description: str | None = Field(default=None, max_length=200)
 
@@ -227,9 +228,40 @@ class Room(SQLModel, table=True):
     created_at: datetime | None = Field(default_factory=get_datetime_utc)
     session_duration_min: int = Field(default=0)
     participant_count: int = Field(default=0)
+    code: str = Field(default="0000", max_length=4)
 
     host_user: User | None = Relationship(back_populates="hosted_rooms")
     participants: list[RoomParticipant] = Relationship(back_populates="room", cascade_delete=True)
+
+
+# Counter for rooms
+class _Counter(SQLModel, table=True):
+    __tablename__ = "_counters"
+
+    name: str = Field(primary_key=True)
+    value: int = Field(default=0)
+
+
+def _get_rooms_counter(connection: Any) -> int:
+    query = select(col(_Counter.value)).where(col(_Counter.name) == "rooms").with_for_update()
+    value = connection.execute(query).scalar_one_or_none()
+    if value is not None:
+        return int(value)
+
+    try:
+        with connection.begin_nested():
+            connection.execute(insert(_Counter).values(name="rooms", value=0))
+    except IntegrityError:
+        pass
+
+    return int(connection.execute(query).scalar_one())
+
+
+@event.listens_for(Room, "before_insert")
+def _auto_code(_mapper: Any, connection: Any, target: Room) -> None:
+    next_value = (_get_rooms_counter(connection) + 1) % 10000
+    connection.execute(update(_Counter).where(col(_Counter.name) == "rooms").values(value=next_value))
+    target.code = f"{next_value:04d}"
 
 
 # Association table between rooms and users
@@ -268,7 +300,7 @@ class MovementEnvironment(SQLModel, table=True):
     __tablename__ = "movement_environments"
 
     movement_id: uuid.UUID = Field(foreign_key="movements.id", primary_key=True, ondelete="CASCADE")
-    environment_id: uuid.UUID = Field(foreign_key="environments.id", primary_key=True, ondelete="CASCADE")
+    environment_id: int = Field(foreign_key="environments.id", primary_key=True, ondelete="CASCADE")
 
     movement: Movement = Relationship(back_populates="environments")
     environment: Environment = Relationship(back_populates="movement_environments")
@@ -301,7 +333,7 @@ class UserDisability(SQLModel, table=True):
     __tablename__ = "user_disabilities"
 
     user_id: uuid.UUID = Field(foreign_key="user.id", primary_key=True, ondelete="CASCADE")
-    disability_id: uuid.UUID = Field(foreign_key="environments.id", primary_key=True, ondelete="CASCADE")
+    disability_id: int = Field(foreign_key="environments.id", primary_key=True, ondelete="CASCADE")
 
     user: User | None = Relationship(back_populates="disabilities")
     disability: Environment | None = Relationship(back_populates="user_disabilities")
