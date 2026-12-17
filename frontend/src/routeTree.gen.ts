@@ -10,22 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteImport } from './routes/_layout'
+import { Route as Active_pauseRouteImport } from './routes/active_pause'
+import { Route as AvatarRouteImport } from './routes/avatar'
+import { Route as BreathingRouteImport } from './routes/breathing'
+import { Route as CalendrierRouteImport } from './routes/calendrier'
+import { Route as Create_roomRouteImport } from './routes/create_room'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as Modifier_compteRouteImport } from './routes/modifier_compte'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PodcastsRouteImport } from './routes/podcasts'
 import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as Solo_sessionRouteImport } from './routes/solo_session'
+import { Route as StatisticsRouteImport } from './routes/statistics'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
+import { Route as LayoutAccountSettingsRouteImport } from './routes/_layout/account-settings'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
-import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 
 const LayoutRoute = LayoutRouteImport.update({
   id: '/_layout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Active_pauseRoute = Active_pauseRouteImport.update({
+  id: '/active_pause',
+  path: '/active_pause',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvatarRoute = AvatarRouteImport.update({
+  id: '/avatar',
+  path: '/avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BreathingRoute = BreathingRouteImport.update({
+  id: '/breathing',
+  path: '/breathing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendrierRoute = CalendrierRouteImport.update({
+  id: '/calendrier',
+  path: '/calendrier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Create_roomRoute = Create_roomRouteImport.update({
+  id: '/create_room',
+  path: '/create_room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Modifier_compteRoute = Modifier_compteRouteImport.update({
+  id: '/modifier_compte',
+  path: '/modifier_compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodcastsRoute = PodcastsRouteImport.update({
+  id: '/podcasts',
+  path: '/podcasts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecoverPasswordRoute = RecoverPasswordRouteImport.update({
@@ -38,14 +96,39 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Solo_sessionRoute = Solo_sessionRouteImport.update({
+  id: '/solo_session',
+  path: '/solo_session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatisticsRoute = StatisticsRouteImport.update({
+  id: '/statistics',
+  path: '/statistics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LayoutIndexRoute = LayoutIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutAccountSettingsRoute = LayoutAccountSettingsRouteImport.update({
+  id: '/account-settings',
+  path: '/account-settings',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutAdminRoute = LayoutAdminRouteImport.update({
@@ -58,84 +141,170 @@ const LayoutItemsRoute = LayoutItemsRouteImport.update({
   path: '/items',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => LayoutRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
+  '/active_pause': typeof Active_pauseRoute
+  '/avatar': typeof AvatarRoute
+  '/breathing': typeof BreathingRoute
+  '/calendrier': typeof CalendrierRoute
+  '/create_room': typeof Create_roomRoute
+  '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/modifier_compte': typeof Modifier_compteRoute
+  '/notifications': typeof NotificationsRoute
+  '/podcasts': typeof PodcastsRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/solo_session': typeof Solo_sessionRoute
+  '/statistics': typeof StatisticsRoute
+  '/welcome': typeof WelcomeRoute
+  '/account-settings': typeof LayoutAccountSettingsRoute
   '/admin': typeof LayoutAdminRoute
   '/items': typeof LayoutItemsRoute
-  '/settings': typeof LayoutSettingsRoute
 }
 export interface FileRoutesByTo {
+  '/active_pause': typeof Active_pauseRoute
+  '/avatar': typeof AvatarRoute
+  '/breathing': typeof BreathingRoute
+  '/calendrier': typeof CalendrierRoute
+  '/create_room': typeof Create_roomRoute
+  '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/modifier_compte': typeof Modifier_compteRoute
+  '/notifications': typeof NotificationsRoute
+  '/podcasts': typeof PodcastsRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/solo_session': typeof Solo_sessionRoute
+  '/statistics': typeof StatisticsRoute
+  '/welcome': typeof WelcomeRoute
+  '/account-settings': typeof LayoutAccountSettingsRoute
   '/admin': typeof LayoutAdminRoute
   '/items': typeof LayoutItemsRoute
-  '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_layout': typeof LayoutRouteWithChildren
+  '/active_pause': typeof Active_pauseRoute
+  '/avatar': typeof AvatarRoute
+  '/breathing': typeof BreathingRoute
+  '/calendrier': typeof CalendrierRoute
+  '/create_room': typeof Create_roomRoute
+  '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/modifier_compte': typeof Modifier_compteRoute
+  '/notifications': typeof NotificationsRoute
+  '/podcasts': typeof PodcastsRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/solo_session': typeof Solo_sessionRoute
+  '/statistics': typeof StatisticsRoute
+  '/welcome': typeof WelcomeRoute
+  '/_layout/account-settings': typeof LayoutAccountSettingsRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/items': typeof LayoutItemsRoute
-  '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/active_pause'
+    | '/avatar'
+    | '/breathing'
+    | '/calendrier'
+    | '/create_room'
+    | '/home'
     | '/login'
+    | '/modifier_compte'
+    | '/notifications'
+    | '/podcasts'
     | '/recover-password'
     | '/reset-password'
+    | '/settings'
     | '/signup'
+    | '/solo_session'
+    | '/statistics'
+    | '/welcome'
+    | '/account-settings'
     | '/admin'
     | '/items'
-    | '/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/active_pause'
+    | '/avatar'
+    | '/breathing'
+    | '/calendrier'
+    | '/create_room'
+    | '/home'
     | '/login'
+    | '/modifier_compte'
+    | '/notifications'
+    | '/podcasts'
     | '/recover-password'
     | '/reset-password'
+    | '/settings'
     | '/signup'
+    | '/solo_session'
+    | '/statistics'
+    | '/welcome'
+    | '/account-settings'
     | '/admin'
     | '/items'
-    | '/settings'
     | '/'
   id:
     | '__root__'
     | '/_layout'
+    | '/active_pause'
+    | '/avatar'
+    | '/breathing'
+    | '/calendrier'
+    | '/create_room'
+    | '/home'
     | '/login'
+    | '/modifier_compte'
+    | '/notifications'
+    | '/podcasts'
     | '/recover-password'
     | '/reset-password'
+    | '/settings'
     | '/signup'
+    | '/solo_session'
+    | '/statistics'
+    | '/welcome'
+    | '/_layout/account-settings'
     | '/_layout/admin'
     | '/_layout/items'
-    | '/_layout/settings'
     | '/_layout/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   LayoutRoute: typeof LayoutRouteWithChildren
+  Active_pauseRoute: typeof Active_pauseRoute
+  AvatarRoute: typeof AvatarRoute
+  BreathingRoute: typeof BreathingRoute
+  CalendrierRoute: typeof CalendrierRoute
+  Create_roomRoute: typeof Create_roomRoute
+  HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  Modifier_compteRoute: typeof Modifier_compteRoute
+  NotificationsRoute: typeof NotificationsRoute
+  PodcastsRoute: typeof PodcastsRoute
   RecoverPasswordRoute: typeof RecoverPasswordRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
+  Solo_sessionRoute: typeof Solo_sessionRoute
+  StatisticsRoute: typeof StatisticsRoute
+  WelcomeRoute: typeof WelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -147,11 +316,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/active_pause': {
+      id: '/active_pause'
+      path: '/active_pause'
+      fullPath: '/active_pause'
+      preLoaderRoute: typeof Active_pauseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/avatar': {
+      id: '/avatar'
+      path: '/avatar'
+      fullPath: '/avatar'
+      preLoaderRoute: typeof AvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/breathing': {
+      id: '/breathing'
+      path: '/breathing'
+      fullPath: '/breathing'
+      preLoaderRoute: typeof BreathingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendrier': {
+      id: '/calendrier'
+      path: '/calendrier'
+      fullPath: '/calendrier'
+      preLoaderRoute: typeof CalendrierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create_room': {
+      id: '/create_room'
+      path: '/create_room'
+      fullPath: '/create_room'
+      preLoaderRoute: typeof Create_roomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modifier_compte': {
+      id: '/modifier_compte'
+      path: '/modifier_compte'
+      fullPath: '/modifier_compte'
+      preLoaderRoute: typeof Modifier_compteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/podcasts': {
+      id: '/podcasts'
+      path: '/podcasts'
+      fullPath: '/podcasts'
+      preLoaderRoute: typeof PodcastsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recover-password': {
@@ -168,6 +400,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -175,11 +414,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/solo_session': {
+      id: '/solo_session'
+      path: '/solo_session'
+      fullPath: '/solo_session'
+      preLoaderRoute: typeof Solo_sessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/statistics': {
+      id: '/statistics'
+      path: '/statistics'
+      fullPath: '/statistics'
+      preLoaderRoute: typeof StatisticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_layout/': {
       id: '/_layout/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof LayoutIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/account-settings': {
+      id: '/_layout/account-settings'
+      path: '/account-settings'
+      fullPath: '/account-settings'
+      preLoaderRoute: typeof LayoutAccountSettingsRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/admin': {
@@ -196,27 +463,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutItemsRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/settings': {
-      id: '/_layout/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof LayoutSettingsRouteImport
-      parentRoute: typeof LayoutRoute
-    }
   }
 }
 
 interface LayoutRouteChildren {
+  LayoutAccountSettingsRoute: typeof LayoutAccountSettingsRoute
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
-  LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
+  LayoutAccountSettingsRoute: LayoutAccountSettingsRoute,
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutItemsRoute: LayoutItemsRoute,
-  LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }
 
@@ -225,10 +485,23 @@ const LayoutRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   LayoutRoute: LayoutRouteWithChildren,
+  Active_pauseRoute: Active_pauseRoute,
+  AvatarRoute: AvatarRoute,
+  BreathingRoute: BreathingRoute,
+  CalendrierRoute: CalendrierRoute,
+  Create_roomRoute: Create_roomRoute,
+  HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  Modifier_compteRoute: Modifier_compteRoute,
+  NotificationsRoute: NotificationsRoute,
+  PodcastsRoute: PodcastsRoute,
   RecoverPasswordRoute: RecoverPasswordRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
+  Solo_sessionRoute: Solo_sessionRoute,
+  StatisticsRoute: StatisticsRoute,
+  WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
