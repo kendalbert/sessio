@@ -545,7 +545,7 @@ export function SettingsPage({
                 <MenuRow
                   disabled={!user || actions.busy}
                   onClick={() => open("calendar")}
-                  hint="Exporter une pause au format .ics"
+                  hint="Importer un calendrier au format .ics"
                 >
                   Lier mon calendrier
                 </MenuRow>

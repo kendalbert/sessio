@@ -231,6 +231,11 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
                 </div>
               </dl>
             </section>
+            <img
+              src="/assets/images/bravo.svg"
+              alt="Bravo, séance terminée !"
+              className="mx-auto w-36"
+            />
             <button
               type="button"
               onClick={session.dismissSummary}
