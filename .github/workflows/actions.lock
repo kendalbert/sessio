@@ -5,11 +5,6 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/add-to-project.yml':
         - 'actions/add-to-project@v2.0.1'
-    '.github/workflows/bump-pre-commit-hooks.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-python@v7.1.0'
-        - 'astral-sh/setup-uv@v10.4.0'
-        - 'tiangolo/pr-submit@0.0.1'
     '.github/workflows/coverage-status.yml':
         - 'tiangolo/artifact-viewer@0.0.1'
     '.github/workflows/create-draft-release.yml':
