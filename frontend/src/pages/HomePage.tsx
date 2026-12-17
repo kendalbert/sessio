@@ -1,25 +1,23 @@
-import { Bell, ChevronRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
+import { NotificationBell } from "@/components/notifications/NotificationBell"
 
 type HomePageProps = {
   firstName: string
+  userId: string | undefined
   onOpenActivePause: () => void
 }
 
-export function HomePage({ firstName, onOpenActivePause }: HomePageProps) {
+export function HomePage({
+  firstName,
+  userId,
+  onOpenActivePause,
+}: HomePageProps) {
   return (
     <div className="flex min-h-full w-full justify-center bg-[#f4f4f5] px-4 pt-6 pb-6">
       <div className="flex w-full max-w-sm flex-col">
         {/* Bouton Notification en haut à droite */}
         <div className="flex justify-end">
-          <button
-            type="button"
-            disabled
-            title="Notifications : à venir"
-            aria-label="Notifications (à venir)"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#fbe4ee] text-[#1e1b2e] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Bell className="h-5 w-5" />
-          </button>
+          <NotificationBell key={userId ?? "pending"} userId={userId} />
         </div>
 
         {/* En-tête */}

@@ -7,8 +7,8 @@ import {
   type RoomSummary,
   RoomsService,
 } from "@/client"
-
 import { readDefaultDuration } from "@/hooks/useSettings"
+import { rememberLocalBreak } from "@/lib/breakCalendar"
 
 export function roomError(error: unknown) {
   if (isAxiosError(error)) {
@@ -49,6 +49,22 @@ export function useActiveRoom(userId: string | undefined) {
   const generation = useRef(0)
   const queryClient = useQueryClient()
   const roomId = room?.id
+
+  // Local calendar only: observe the existing confirmed summary.
+  const calendarRoom = useRef<RoomPublic | null>(null)
+  useEffect(() => {
+    if (room) calendarRoom.current = room
+    if (!userId || !summary) return
+    const previousRoom = calendarRoom.current
+    rememberLocalBreak(
+      userId,
+      summary.room_id,
+      previousRoom && previousRoom.id === summary.room_id
+        ? previousRoom.goal
+        : null,
+      summary.completed_movements,
+    )
+  }, [room, summary, userId])
 
   // No GET on tab selection or initial mount. Poll only after explicit room entry.
   useEffect(() => {
@@ -91,6 +107,9 @@ export function useActiveRoom(userId: string | undefined) {
             }
             setError("La salle a été fermée. Aucun bilan disponible.")
           }
+          void queryClient.invalidateQueries({
+            queryKey: ["notifications", "me", userId],
+          })
           setRoom(null)
           setSyncError("")
         } else {
@@ -105,7 +124,7 @@ export function useActiveRoom(userId: string | undefined) {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [roomId, busy, queryClient])
+  }, [roomId, busy, queryClient, userId])
 
   const run = async (action: () => Promise<void>) => {
     if (busyRef.current) return
@@ -159,10 +178,16 @@ export function useActiveRoom(userId: string | undefined) {
   const start = () =>
     run(async () => {
       setRoom((await RoomsService.startRoom()).data)
+      void queryClient.invalidateQueries({
+        queryKey: ["notifications", "me", userId],
+      })
     })
   const skip = () =>
     run(async () => {
       setRoom((await RoomsService.skipMovement()).data)
+      void queryClient.invalidateQueries({
+        queryKey: ["notifications", "me", userId],
+      })
     })
   const leave = () =>
     run(async () => {

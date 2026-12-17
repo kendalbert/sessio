@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 import { useRef, useState } from "react"
 import { FeedbackService, type SessioUserPublic, UsersService } from "@/client"
+import { clearNotificationPreferences } from "@/lib/notificationPreferences"
 
 export function settingsError(error: unknown) {
   if (isAxiosError(error)) {
@@ -111,7 +112,10 @@ export function useSettings(userId: string | undefined, logout: () => void) {
       await UsersService.deleteUserMe()
       if (!sameSession()) return
       try {
-        if (userId) localStorage.removeItem(durationKey(userId))
+        if (userId) {
+          localStorage.removeItem(durationKey(userId))
+          clearNotificationPreferences(userId)
+        }
       } catch {
         /* account is already deleted */
       }

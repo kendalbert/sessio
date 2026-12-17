@@ -1,6 +1,7 @@
 import { Award, Clock, Flame, Lock, RefreshCw, Users } from "lucide-react"
 import { useState } from "react"
 import type { Badge } from "@/client"
+import { BreakCalendar } from "@/components/statistics/BreakCalendar"
 import { useStatistics } from "@/hooks/useStatistics"
 
 function duration(seconds: number) {
@@ -239,6 +240,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
             </section>
           </>
         )}
+        <BreakCalendar userId={userId} />
         <section aria-label="Mes badges">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold">Mes badges</h2>
