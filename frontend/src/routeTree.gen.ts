@@ -22,6 +22,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PodcastsRouteImport } from './routes/podcasts'
 import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as Room_settingRouteImport } from './routes/room_setting'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as Solo_sessionRouteImport } from './routes/solo_session'
@@ -96,6 +97,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Room_settingRoute = Room_settingRouteImport.update({
+  id: '/room_setting',
+  path: '/room_setting',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/podcasts': typeof PodcastsRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/room_setting': typeof Room_settingRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/solo_session': typeof Solo_sessionRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/podcasts': typeof PodcastsRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/room_setting': typeof Room_settingRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/solo_session': typeof Solo_sessionRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/podcasts': typeof PodcastsRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/room_setting': typeof Room_settingRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/solo_session': typeof Solo_sessionRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/podcasts'
     | '/recover-password'
     | '/reset-password'
+    | '/room_setting'
     | '/settings'
     | '/signup'
     | '/solo_session'
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/podcasts'
     | '/recover-password'
     | '/reset-password'
+    | '/room_setting'
     | '/settings'
     | '/signup'
     | '/solo_session'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/podcasts'
     | '/recover-password'
     | '/reset-password'
+    | '/room_setting'
     | '/settings'
     | '/signup'
     | '/solo_session'
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   PodcastsRoute: typeof PodcastsRoute
   RecoverPasswordRoute: typeof RecoverPasswordRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  Room_settingRoute: typeof Room_settingRoute
   SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   Solo_sessionRoute: typeof Solo_sessionRoute
@@ -400,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/room_setting': {
+      id: '/room_setting'
+      path: '/room_setting'
+      fullPath: '/room_setting'
+      preLoaderRoute: typeof Room_settingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -497,6 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   PodcastsRoute: PodcastsRoute,
   RecoverPasswordRoute: RecoverPasswordRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  Room_settingRoute: Room_settingRoute,
   SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   Solo_sessionRoute: Solo_sessionRoute,
