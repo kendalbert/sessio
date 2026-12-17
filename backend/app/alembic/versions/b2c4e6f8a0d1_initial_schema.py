@@ -5,11 +5,10 @@ Revises: fe56fa70289e
 Create Date: 2026-12-16 16:00:00.000000
 
 """
-from alembic import op
 import sqlalchemy as sa
 import sqlmodel.sql.sqltypes
+from alembic import op
 from sqlalchemy.dialects import postgresql
-
 
 # revision identifiers, used by Alembic.
 revision = 'b2c4e6f8a0d1'
@@ -38,7 +37,7 @@ def upgrade():
     op.create_table(
         'movements',
         sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('animation', sa.JSON(), nullable=False),
+        sa.Column('animation', sa.Text(), nullable=False),
         sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=False),
         sa.Column('description', sqlmodel.sql.sqltypes.AutoString(length=200), nullable=True),
         sa.PrimaryKeyConstraint('id'),

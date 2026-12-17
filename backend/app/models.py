@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import EmailStr
-from sqlalchemy import JSON, DateTime, Index, event, insert, select, text, update
+from sqlalchemy import Text, event, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Field, Relationship, SQLModel, col
 
@@ -197,7 +197,7 @@ class Movement(SQLModel, table=True):
     __tablename__ = "movements"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    animation: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
+    animation: str = Field(default="", sa_type=Text)
     name: str = Field(max_length=30)
     description: str | None = Field(default=None, max_length=200)
 

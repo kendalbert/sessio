@@ -9,7 +9,7 @@ from app.core.db import engine, init_db
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MOCK_DATA_PATH = Path(__file__).resolve().parent.parent / "scripts" / "mock_data.sql"
+MOCK_DATA_PATH = Path(__file__).resolve().parent / "data" / "mock_data.sql"
 
 
 def init() -> None:
