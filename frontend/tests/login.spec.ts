@@ -45,9 +45,7 @@ test("Log in with valid email and password ", async ({ page }) => {
 
   await page.waitForURL("/app")
 
-  await expect(
-    page.getByRole("heading", { name: /^Bonjour .+/ }),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 })
 
 test("Log in with invalid email", async ({ page }) => {
@@ -79,9 +77,7 @@ test("Successful log out", async ({ page }) => {
 
   await page.waitForURL("/app")
 
-  await expect(
-    page.getByRole("heading", { name: /^Bonjour .+/ }),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 
   await page
     .getByRole("navigation", { name: "Navigation principale" })
@@ -89,7 +85,9 @@ test("Successful log out", async ({ page }) => {
     .click()
   await page.getByRole("button", { name: "Se déconnecter" }).click()
   await page.waitForURL("/login")
-  expect(await page.evaluate(() => localStorage.getItem("access_token"))).toBeNull()
+  expect(
+    await page.evaluate(() => localStorage.getItem("access_token")),
+  ).toBeNull()
   await page.goto("/app")
   await expect(page).toHaveURL(/\/login$/)
 })
@@ -102,9 +100,7 @@ test("Logged-out user cannot access protected routes", async ({ page }) => {
 
   await page.waitForURL("/app")
 
-  await expect(
-    page.getByRole("heading", { name: /^Bonjour .+/ }),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 
   await page
     .getByRole("navigation", { name: "Navigation principale" })

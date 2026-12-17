@@ -101,7 +101,8 @@ export function HomePage({ firstName, onOpenActivePause }: HomePageProps) {
               <div>
                 <p className="text-sm font-bold text-[#1e1b2e]">Pause Active</p>
                 <p className="mt-1 text-xs leading-relaxed text-[#52525b]">
-                  Une séance courte pour te détendre, te concentrer ou te défouler !
+                  Une séance courte pour te détendre, te concentrer ou te
+                  défouler !
                 </p>
               </div>
             </div>

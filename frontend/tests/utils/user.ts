@@ -23,9 +23,7 @@ export async function logInUser(page: Page, email: string, password: string) {
   await page.getByTestId("password-input").fill(password)
   await page.getByRole("button", { name: "Se connecter" }).click()
   await page.waitForURL("/app")
-  await expect(
-    page.getByRole("heading", { name: /^Bonjour .+/ }),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 }
 
 export async function logOutUser(page: Page) {

@@ -30,8 +30,12 @@ const formSchema = z
     password: z
       .string()
       .min(1, { message: "Le mot de passe est requis" })
-      .min(8, { message: "Le mot de passe doit contenir au moins 8 caractères" })
-      .max(128, { message: "Le mot de passe doit contenir au maximum 128 caractères" }),
+      .min(8, {
+        message: "Le mot de passe doit contenir au moins 8 caractères",
+      })
+      .max(128, {
+        message: "Le mot de passe doit contenir au maximum 128 caractères",
+      }),
     confirm_password: z
       .string()
       .min(1, { message: "La confirmation est requise" }),
@@ -98,7 +102,9 @@ function SignUp() {
             className="mt-6 flex flex-col gap-5"
           >
             <div className="flex flex-col gap-2">
-              <h1 className="text-3xl font-bold tracking-tight text-[#1e1b2e]">Créer un compte</h1>
+              <h1 className="text-3xl font-bold tracking-tight text-[#1e1b2e]">
+                Créer un compte
+              </h1>
             </div>
 
             <div className="grid gap-4">
@@ -107,7 +113,9 @@ function SignUp() {
                 name="full_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Nom complet</FormLabel>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                      Nom complet
+                    </FormLabel>
                     <FormControl>
                       <Input
                         data-testid="full-name-input"
@@ -129,7 +137,9 @@ function SignUp() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Adresse e-mail</FormLabel>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                      Adresse e-mail
+                    </FormLabel>
                     <FormControl>
                       <Input
                         data-testid="email-input"
@@ -150,7 +160,9 @@ function SignUp() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Mot de passe</FormLabel>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                      Mot de passe
+                    </FormLabel>
                     <FormControl>
                       <PasswordInput
                         data-testid="password-input"
@@ -170,7 +182,9 @@ function SignUp() {
                 name="confirm_password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Confirmer le mot de passe</FormLabel>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                      Confirmer le mot de passe
+                    </FormLabel>
                     <FormControl>
                       <PasswordInput
                         data-testid="confirm-password-input"
@@ -196,7 +210,10 @@ function SignUp() {
 
             <div className="text-center text-sm text-[#1e1b2e]">
               Vous avez déjà un compte ?{" "}
-              <RouterLink to="/login" className="font-medium text-[#4840a8] underline underline-offset-4">
+              <RouterLink
+                to="/login"
+                className="font-medium text-[#4840a8] underline underline-offset-4"
+              >
                 Se connecter
               </RouterLink>
             </div>
@@ -206,4 +223,3 @@ function SignUp() {
     </div>
   )
 }
-

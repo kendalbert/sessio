@@ -13,19 +13,22 @@ const cacheOptions = {
 export function useStatistics(userId: string | undefined) {
   const statistics = useQuery({
     queryKey: ["statistics", "me", userId],
-    queryFn: async ({ signal }) => (await StatisticsService.readMyStatistics({ signal })).data,
+    queryFn: async ({ signal }) =>
+      (await StatisticsService.readMyStatistics({ signal })).data,
     enabled: !!userId,
     ...cacheOptions,
   })
   const catalog = useQuery({
     queryKey: ["badges", "catalog"],
-    queryFn: async ({ signal }) => (await BadgesService.readBadges({ signal })).data,
+    queryFn: async ({ signal }) =>
+      (await BadgesService.readBadges({ signal })).data,
     enabled: !!userId,
     ...cacheOptions,
   })
   const unlocked = useQuery({
     queryKey: ["badges", "me", userId],
-    queryFn: async ({ signal }) => (await BadgesService.readMyBadges({ signal })).data,
+    queryFn: async ({ signal }) =>
+      (await BadgesService.readMyBadges({ signal })).data,
     enabled: !!userId,
     ...cacheOptions,
   })
@@ -51,11 +54,13 @@ export function useUsageReporting(userId: string | undefined) {
     let id = sessionId()
     let elapsedMs = 0
     let acknowledged = 0
-    let startedAt: number | null = document.visibilityState === "visible" ? performance.now() : null
+    let startedAt: number | null =
+      document.visibilityState === "visible" ? performance.now() : null
     let busy = false
     let disposed = false
     const controller = new AbortController()
-    const sameSession = () => !disposed && localStorage.getItem("access_token") === token
+    const sameSession = () =>
+      !disposed && localStorage.getItem("access_token") === token
 
     const sample = () => {
       const now = performance.now()
@@ -82,7 +87,9 @@ export function useUsageReporting(userId: string | undefined) {
           id = sessionId()
           acknowledged = 0
         }
-        void queryClient.invalidateQueries({ queryKey: ["statistics", "me", userId] })
+        void queryClient.invalidateQueries({
+          queryKey: ["statistics", "me", userId],
+        })
       } catch {
         // Retry the same cumulative amount at the next checkpoint. No fake local total.
       } finally {

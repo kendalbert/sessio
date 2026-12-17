@@ -36,7 +36,9 @@ test("Inputs are visible, empty and editable", async ({ page }) => {
 test("Sign Up button is visible", async ({ page }) => {
   await page.goto("/signup")
 
-  await expect(page.getByRole("button", { name: "Créer un compte" })).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "Créer un compte" }),
+  ).toBeVisible()
 })
 
 test("Log In link is visible", async ({ page }) => {
@@ -118,7 +120,9 @@ test("Sign up with mismatched passwords", async ({ page }) => {
   await fillForm(page, fullName, email, password, password2)
   await page.getByRole("button", { name: "Créer un compte" }).click()
 
-  await expect(page.getByText("Les mots de passe ne correspondent pas")).toBeVisible()
+  await expect(
+    page.getByText("Les mots de passe ne correspondent pas"),
+  ).toBeVisible()
 })
 
 test("Sign up with missing full name", async ({ page }) => {

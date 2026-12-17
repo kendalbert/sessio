@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
-import { isLoggedIn } from "@/hooks/useAuth"
 import { Button } from "@/components/ui/button"
+import { isLoggedIn } from "@/hooks/useAuth"
 
 export const Route = createFileRoute("/welcome")({
   component: WelcomePage,
@@ -21,9 +21,7 @@ function WelcomePage() {
 
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Bienvenue</h1>
-        <p className="text-slate-600">
-          Prêt à commencer votre session ?
-        </p>
+        <p className="text-slate-600">Prêt à commencer votre session ?</p>
       </div>
 
       <Button

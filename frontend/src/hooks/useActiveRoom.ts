@@ -1,7 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 import { useEffect, useRef, useState } from "react"
-import { RoomsService, type RoomPublic, type RoomSettingsUpdate, type RoomSummary } from "@/client"
+import {
+  type RoomPublic,
+  type RoomSettingsUpdate,
+  type RoomSummary,
+  RoomsService,
+} from "@/client"
 
 import { readDefaultDuration } from "@/hooks/useSettings"
 
@@ -11,13 +16,17 @@ export function roomError(error: unknown) {
     const translations: Record<string, string> = {
       "No active room": "Aucune salle active.",
       "Room code not found": "Code de salle introuvable.",
-      "Leave your current room first": "Tu es déjà dans une salle. Utilise Reprendre ma salle.",
+      "Leave your current room first":
+        "Tu es déjà dans une salle. Utilise Reprendre ma salle.",
       "Room already started": "La séance a déjà commencé.",
-      "No compatible movements for the selected duration": "Aucun mouvement compatible. Essaie une durée différente ou retire les filtres.",
-      "Only the host can perform this action": "Cette action est réservée à l'organisateur.",
+      "No compatible movements for the selected duration":
+        "Aucun mouvement compatible. Essaie une durée différente ou retire les filtres.",
+      "Only the host can perform this action":
+        "Cette action est réservée à l'organisateur.",
       "No completed room summary": "Aucun bilan disponible pour cette salle.",
     }
-    if (error.response?.status === 401) return "Session expirée. Reconnecte-toi."
+    if (error.response?.status === 401)
+      return "Session expirée. Reconnecte-toi."
     if (typeof detail === "string") return translations[detail] ?? detail
     if (!error.response) return "Serveur inaccessible. Vérifie ta connexion."
     return `Erreur du serveur (${error.response.status}).`
@@ -47,7 +56,8 @@ export function useActiveRoom(userId: string | undefined) {
     let cancelled = false
     let timer: ReturnType<typeof setTimeout>
     const version = generation.current
-    const valid = () => !cancelled && version === generation.current && !busyRef.current
+    const valid = () =>
+      !cancelled && version === generation.current && !busyRef.current
     const poll = async () => {
       try {
         const { data } = await RoomsService.readMyRoom()
@@ -64,7 +74,9 @@ export function useActiveRoom(userId: string | undefined) {
         if (isMissing(e)) {
           // A finished room disappears from /me; always request its exact summary.
           try {
-            const { data } = await RoomsService.readRoomSummary({ query: { room_id: roomId } })
+            const { data } = await RoomsService.readRoomSummary({
+              query: { room_id: roomId },
+            })
             if (!valid()) return
             setSummary(data)
             void queryClient.invalidateQueries({ queryKey: ["currentUser"] })
@@ -89,7 +101,10 @@ export function useActiveRoom(userId: string | undefined) {
       }
     }
     timer = setTimeout(poll, 2000)
-    return () => { cancelled = true; clearTimeout(timer) }
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
   }, [roomId, busy, queryClient])
 
   const run = async (action: () => Promise<void>) => {
@@ -99,55 +114,95 @@ export function useActiveRoom(userId: string | undefined) {
     setBusy(true)
     setError("")
     setSyncError("")
-    try { await action() } catch (e) { setError(roomError(e)) }
-    finally { busyRef.current = false; setBusy(false) }
+    try {
+      await action()
+    } catch (e) {
+      setError(roomError(e))
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
   }
 
-  const create = (nextMode: "solo" | "group") => run(async () => {
-    const { data } = await RoomsService.createRoom({ body: { session_duration_min: readDefaultDuration(userId), environment_ids: [] } })
-    void queryClient.invalidateQueries({ queryKey: ["statistics"] })
-    void queryClient.invalidateQueries({ queryKey: ["badges"] })
-    setMode(nextMode)
-    setRoom(data)
-    setSummary(null)
-  })
-  const join = (code: string) => run(async () => {
-    const { data } = await RoomsService.joinRoom({ body: { code } })
-    setMode("group")
-    setRoom(data)
-    setSummary(null)
-  })
-  const resume = () => run(async () => {
-    const { data } = await RoomsService.readMyRoom()
-    setMode("group") // The V2 API does not store a solo/collective flag.
-    setRoom(data)
-    setSummary(null)
-  })
-  const save = (body: RoomSettingsUpdate) => run(async () => {
-    setRoom((await RoomsService.updateRoomSettings({ body })).data)
-  })
-  const start = () => run(async () => {
-    setRoom((await RoomsService.startRoom()).data)
-  })
-  const skip = () => run(async () => {
-    setRoom((await RoomsService.skipMovement()).data)
-  })
-  const leave = () => run(async () => {
-    if (!room) return
-    const id = room.id
-    try { await RoomsService.leaveRoom() } catch (e) { if (!isMissing(e)) throw e }
-    setRoom(null)
-    if (room.started_at) {
+  const create = (nextMode: "solo" | "group") =>
+    run(async () => {
+      const { data } = await RoomsService.createRoom({
+        body: {
+          session_duration_min: readDefaultDuration(userId),
+          environment_ids: [],
+        },
+      })
+      void queryClient.invalidateQueries({ queryKey: ["statistics"] })
+      void queryClient.invalidateQueries({ queryKey: ["badges"] })
+      setMode(nextMode)
+      setRoom(data)
+      setSummary(null)
+    })
+  const join = (code: string) =>
+    run(async () => {
+      const { data } = await RoomsService.joinRoom({ body: { code } })
+      setMode("group")
+      setRoom(data)
+      setSummary(null)
+    })
+  const resume = () =>
+    run(async () => {
+      const { data } = await RoomsService.readMyRoom()
+      setMode("group") // The V2 API does not store a solo/collective flag.
+      setRoom(data)
+      setSummary(null)
+    })
+  const save = (body: RoomSettingsUpdate) =>
+    run(async () => {
+      setRoom((await RoomsService.updateRoomSettings({ body })).data)
+    })
+  const start = () =>
+    run(async () => {
+      setRoom((await RoomsService.startRoom()).data)
+    })
+  const skip = () =>
+    run(async () => {
+      setRoom((await RoomsService.skipMovement()).data)
+    })
+  const leave = () =>
+    run(async () => {
+      if (!room) return
+      const id = room.id
       try {
-        setSummary((await RoomsService.readRoomSummary({ query: { room_id: id } })).data)
-      } finally {
-        void queryClient.invalidateQueries({ queryKey: ["currentUser"] })
-        void queryClient.invalidateQueries({ queryKey: ["statistics"] })
-        void queryClient.invalidateQueries({ queryKey: ["coins"] })
-        void queryClient.invalidateQueries({ queryKey: ["badges"] })
+        await RoomsService.leaveRoom()
+      } catch (e) {
+        if (!isMissing(e)) throw e
       }
-    }
-  })
+      setRoom(null)
+      if (room.started_at) {
+        try {
+          setSummary(
+            (await RoomsService.readRoomSummary({ query: { room_id: id } }))
+              .data,
+          )
+        } finally {
+          void queryClient.invalidateQueries({ queryKey: ["currentUser"] })
+          void queryClient.invalidateQueries({ queryKey: ["statistics"] })
+          void queryClient.invalidateQueries({ queryKey: ["coins"] })
+          void queryClient.invalidateQueries({ queryKey: ["badges"] })
+        }
+      }
+    })
 
-  return { room, summary, mode, busy, error, syncError, create, join, resume, save, start, skip, leave, dismissSummary: () => setSummary(null) }
+  return {
+    room,
+    summary,
+    mode,
+    busy,
+    error,
+    syncError,
+    create,
+    join,
+    resume,
+    save,
+    start,
+    skip,
+    leave,
+    dismissSummary: () => setSummary(null),
+  }
 }

@@ -1,13 +1,24 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 import { useRef, useState } from "react"
-import { AvatarsService, CoinsService, UsersService, type Avatar, type SessioUserPublic } from "@/client"
+import {
+  type Avatar,
+  AvatarsService,
+  CoinsService,
+  type SessioUserPublic,
+  UsersService,
+} from "@/client"
 
 export type ValidAvatar = Avatar & { id: string; price: number }
 
 export function isValidAvatar(avatar: Avatar): avatar is ValidAvatar {
-  return typeof avatar.id === "string" && avatar.id.length > 0 &&
-    typeof avatar.price === "number" && Number.isInteger(avatar.price) && avatar.price >= 0
+  return (
+    typeof avatar.id === "string" &&
+    avatar.id.length > 0 &&
+    typeof avatar.price === "number" &&
+    Number.isInteger(avatar.price) &&
+    avatar.price >= 0
+  )
 }
 
 const cacheOptions = {
@@ -20,7 +31,8 @@ const cacheOptions = {
 function avatarError(error: unknown) {
   if (isAxiosError(error)) {
     const detail: unknown = error.response?.data?.detail
-    if (!error.response) return "Serveur inaccessible. Vérifie ton solde et ton inventaire avant de réessayer."
+    if (!error.response)
+      return "Serveur inaccessible. Vérifie ton solde et ton inventaire avant de réessayer."
     const translations: Record<string, string> = {
       "Avatar already unlocked": "Tu possèdes déjà cet avatar.",
       "Not enough action points": "Tu n'as pas assez de PA.",
@@ -28,7 +40,8 @@ function avatarError(error: unknown) {
       "Avatar not unlocked": "Tu dois d'abord débloquer cet avatar.",
     }
     if (error.response.status === 401) return "Session expirée. Reconnecte-toi."
-    if (typeof detail === "string" && translations[detail]) return translations[detail]
+    if (typeof detail === "string" && translations[detail])
+      return translations[detail]
     return `Action impossible (${error.response.status}). Réessaie après actualisation.`
   }
   return "Action impossible. Réessaie après actualisation."
@@ -41,19 +54,22 @@ export function useAvatars(userId: string | undefined) {
   const profileKey = ["currentUser"] as const
   const catalog = useQuery({
     queryKey: ["avatars", "catalog"],
-    queryFn: async ({ signal }) => (await AvatarsService.readAvatars({ signal })).data,
+    queryFn: async ({ signal }) =>
+      (await AvatarsService.readAvatars({ signal })).data,
     enabled: !!userId,
     ...cacheOptions,
   })
   const inventory = useQuery({
     queryKey: inventoryKey,
-    queryFn: async ({ signal }) => (await AvatarsService.readMyAvatars({ signal })).data,
+    queryFn: async ({ signal }) =>
+      (await AvatarsService.readMyAvatars({ signal })).data,
     enabled: !!userId,
     ...cacheOptions,
   })
   const coins = useQuery({
     queryKey: coinsKey,
-    queryFn: async ({ signal }) => (await CoinsService.readCoins({ signal })).data,
+    queryFn: async ({ signal }) =>
+      (await CoinsService.readCoins({ signal })).data,
     enabled: !!userId,
     ...cacheOptions,
   })
@@ -64,7 +80,9 @@ export function useAvatars(userId: string | undefined) {
 
   const refresh = async () => {
     await Promise.all([
-      catalog.refetch(), inventory.refetch(), coins.refetch(),
+      catalog.refetch(),
+      inventory.refetch(),
+      coins.refetch(),
       queryClient.invalidateQueries({ queryKey: profileKey }),
     ])
   }
@@ -95,31 +113,48 @@ export function useAvatars(userId: string | undefined) {
     }
   }
 
-  const purchase = (avatar: Avatar) => run(async (sameSession) => {
-    if (!isValidAvatar(avatar)) throw new Error("Invalid avatar data")
-    const { data } = await AvatarsService.purchaseAvatar({ path: { avatar_id: avatar.id } })
-    if (!sameSession()) return
-    await Promise.all([
-      queryClient.cancelQueries({ queryKey: coinsKey }),
-      queryClient.cancelQueries({ queryKey: inventoryKey }),
-    ])
-    if (!sameSession()) return
-    queryClient.setQueryData(coinsKey, { action_points: data.action_points })
-    queryClient.setQueryData<Avatar[]>(inventoryKey, (old) => [
-      ...(old ?? []).filter((item) => item.id !== data.avatar.id), data.avatar,
-    ])
-    setMessage(`${data.avatar.name} ajouté à ton inventaire.`)
-  })
+  const purchase = (avatar: Avatar) =>
+    run(async (sameSession) => {
+      if (!isValidAvatar(avatar)) throw new Error("Invalid avatar data")
+      const { data } = await AvatarsService.purchaseAvatar({
+        path: { avatar_id: avatar.id },
+      })
+      if (!sameSession()) return
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: coinsKey }),
+        queryClient.cancelQueries({ queryKey: inventoryKey }),
+      ])
+      if (!sameSession()) return
+      queryClient.setQueryData(coinsKey, { action_points: data.action_points })
+      queryClient.setQueryData<Avatar[]>(inventoryKey, (old) => [
+        ...(old ?? []).filter((item) => item.id !== data.avatar.id),
+        data.avatar,
+      ])
+      setMessage(`${data.avatar.name} ajouté à ton inventaire.`)
+    })
 
-  const equip = (avatar: Avatar) => run(async (sameSession) => {
-    if (!isValidAvatar(avatar)) throw new Error("Invalid avatar data")
-    const { data } = await UsersService.updateUserMe({ body: { current_avatar_id: avatar.id } })
-    if (!sameSession()) return
-    await queryClient.cancelQueries({ queryKey: profileKey })
-    if (!sameSession()) return
-    queryClient.setQueryData<SessioUserPublic>(profileKey, data)
-    setMessage(`${avatar.name} équipé.`)
-  })
+  const equip = (avatar: Avatar) =>
+    run(async (sameSession) => {
+      if (!isValidAvatar(avatar)) throw new Error("Invalid avatar data")
+      const { data } = await UsersService.updateUserMe({
+        body: { current_avatar_id: avatar.id },
+      })
+      if (!sameSession()) return
+      await queryClient.cancelQueries({ queryKey: profileKey })
+      if (!sameSession()) return
+      queryClient.setQueryData<SessioUserPublic>(profileKey, data)
+      setMessage(`${avatar.name} équipé.`)
+    })
 
-  return { catalog, inventory, coins, busy, error, message, refresh, purchase, equip }
+  return {
+    catalog,
+    inventory,
+    coins,
+    busy,
+    error,
+    message,
+    refresh,
+    purchase,
+    equip,
+  }
 }
