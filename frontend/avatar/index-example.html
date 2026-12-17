@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avatar</title>
+<style>
+  #inspector { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #inspector[hidden] { display: none; }
+  #inspector input { width: 4.5em; }
+</style>
+</head>
+<body>
+<canvas id="canvas" width="800" height="500" aria-label="Avatar skeleton"></canvas>
+<div>
+  <button id="tpose" type="button">T-pose</button>
+  <button id="view" type="button">Side view</button>
+  <button id="save" type="button">Save</button>
+  <button id="load" type="button">Load</button>
+</div>
+<div id="inspector" hidden>
+  <strong id="selName"></strong>
+  <label>z <input id="z" type="number" step="1"></label>
+  <label>x <input id="sx" type="number" step="1"></label>
+  <label>y <input id="sy" type="number" step="1"></label>
+  <label>w <input id="sw" type="number" step="1" min="1"></label>
+  <label>h <input id="sh" type="number" step="1" min="1"></label>
+  <label>rot° <input id="rot" type="number" step="5"></label>
+</div>
+<script type="module" src="./dist/main.js"></script>
+</body>
+</html>
