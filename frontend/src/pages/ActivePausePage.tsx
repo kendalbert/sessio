@@ -9,7 +9,7 @@ const primary = "flex h-12 w-full items-center justify-center gap-2 rounded-2xl 
 const secondary = "w-full rounded-2xl border border-slate-200 bg-white p-3 text-sm font-bold text-[#1e1b2e] disabled:opacity-50"
 
 export function ActivePausePage({ userId }: { userId: string | undefined }) {
-  const session = useActiveRoom()
+  const session = useActiveRoom(userId)
   const { room, summary, busy, error, syncError, mode } = session
   const [code, setCode] = useState("")
   const [shareMessage, setShareMessage] = useState("")

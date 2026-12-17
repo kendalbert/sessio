@@ -1,10 +1,11 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import { useState } from "react"
 import { BottomNav } from "@/components/navigation/BottomNav"
 import { PageViewport } from "@/components/navigation/PageViewport"
 import type { PageId } from "@/components/navigation/tabs"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 import { AvatarPage } from "@/pages/AvatarPage"
+import { SettingsPage } from "@/pages/SettingsPage"
 import { HomePage } from "@/pages/HomePage"
 import { ActivePausePage } from "@/pages/ActivePausePage"
 import { StatisticsPage } from "@/pages/StatisticsPage"
@@ -48,27 +49,7 @@ function SessioApp() {
             />
           ),
           "active-pause": <ActivePausePage key={user?.id ?? "pending"} userId={user?.id} />,
-          settings: (
-            <div className="mx-auto w-full max-w-sm px-4 pt-12 pb-6">
-              <h1 className="text-3xl font-bold tracking-tight">Paramètres</h1>
-              <p className="mt-3 text-sm text-[#52525b]">
-                Les paramètres Sessio seront intégrés ultérieurement.
-              </p>
-              <Link
-                to="/settings"
-                className="mt-6 block rounded-2xl border border-[#c7c4e8] bg-white p-4 text-sm font-semibold"
-              >
-                Modifier mon compte
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                className="mt-3 w-full rounded-2xl border border-[#8c84d8] p-4 text-sm font-bold text-[#4840a8]"
-              >
-                Se déconnecter
-              </button>
-            </div>
-          ),
+          settings: <SettingsPage key={user?.id ?? "pending"} user={user} active={activePage === "settings"} onHome={() => selectPage("home")} onLogout={logout} />,
         }}
       />
       <BottomNav activePage={activePage} onSelect={selectPage} />

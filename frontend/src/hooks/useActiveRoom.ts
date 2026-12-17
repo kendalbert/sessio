@@ -3,6 +3,8 @@ import { isAxiosError } from "axios"
 import { useEffect, useRef, useState } from "react"
 import { RoomsService, type RoomPublic, type RoomSettingsUpdate, type RoomSummary } from "@/client"
 
+import { readDefaultDuration } from "@/hooks/useSettings"
+
 export function roomError(error: unknown) {
   if (isAxiosError(error)) {
     const detail: unknown = error.response?.data?.detail
@@ -27,7 +29,7 @@ function isMissing(error: unknown) {
   return isAxiosError(error) && error.response?.status === 404
 }
 
-export function useActiveRoom() {
+export function useActiveRoom(userId: string | undefined) {
   const [room, setRoom] = useState<RoomPublic | null>(null)
   const [summary, setSummary] = useState<RoomSummary | null>(null)
   const [mode, setMode] = useState<"solo" | "group">("group")
@@ -102,7 +104,7 @@ export function useActiveRoom() {
   }
 
   const create = (nextMode: "solo" | "group") => run(async () => {
-    const { data } = await RoomsService.createRoom({ body: { session_duration_min: 3, environment_ids: [] } })
+    const { data } = await RoomsService.createRoom({ body: { session_duration_min: readDefaultDuration(userId), environment_ids: [] } })
     void queryClient.invalidateQueries({ queryKey: ["statistics"] })
     void queryClient.invalidateQueries({ queryKey: ["badges"] })
     setMode(nextMode)
