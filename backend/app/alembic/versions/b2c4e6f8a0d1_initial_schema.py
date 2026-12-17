@@ -1,7 +1,7 @@
 """Initial schema
 
 Revision ID: b2c4e6f8a0d1
-Revises:
+Revises: fe56fa70289e
 Create Date: 2026-12-16 16:00:00.000000
 
 """
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'b2c4e6f8a0d1'
-down_revision = None
+down_revision = "fe56fa70289e"
 branch_labels = None
 depends_on = None
 
@@ -58,31 +58,20 @@ def upgrade():
         sa.Column('image_url', sqlmodel.sql.sqltypes.AutoString(length=2048), nullable=False),
         sa.PrimaryKeyConstraint('id'),
     )
-    op.create_table(
-        'user',
-        sa.Column('email', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
-        sa.Column('is_active', sa.Boolean(), nullable=False),
-        sa.Column('is_superuser', sa.Boolean(), nullable=False),
-        sa.Column('full_name', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=True),
-        sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('hashed_password', sqlmodel.sql.sqltypes.AutoString(length=200), nullable=False),
-        sa.Column('current_avatar_id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('action_points', sa.Integer(), nullable=False),
-        sa.Column('created_at', sa.DateTime(timezone=True), nullable=True),
-        sa.ForeignKeyConstraint(['current_avatar_id'], ['avatars.id']),
-        sa.PrimaryKeyConstraint('id'),
-    )
-    op.create_index(op.f('ix_user_email'), 'user', ['email'], unique=True)
-    op.create_table(
-        'item',
-        sa.Column('title', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
-        sa.Column('description', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
-        sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('created_at', sa.DateTime(timezone=True), nullable=True),
-        sa.Column('owner_id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.ForeignKeyConstraint(['owner_id'], ['user.id'], ondelete='CASCADE'),
-        sa.PrimaryKeyConstraint('id'),
-    )
+    # Keep existing users and items. Refuse silent truncation of real data.
+    op.execute("""DO $$ BEGIN
+      IF EXISTS (SELECT 1 FROM "user" WHERE length(full_name) > 30 OR length(hashed_password) > 200) THEN
+        RAISE EXCEPTION 'Existing user names/password hashes exceed Sessio schema limits; review before migration';
+      END IF;
+    END $$""")
+    op.execute("INSERT INTO avatars (id, name, description, price, texture_url) VALUES ('00000000-0000-0000-0000-000000000000', 'Default', 'Default avatar', 0, 'example.com/default.png')")
+    op.add_column('user', sa.Column('current_avatar_id', postgresql.UUID(as_uuid=True), nullable=False, server_default=sa.text("'00000000-0000-0000-0000-000000000000'::uuid")))
+    op.add_column('user', sa.Column('action_points', sa.Integer(), nullable=False, server_default=sa.text('0')))
+    op.create_foreign_key('user_current_avatar_id_fkey', 'user', 'avatars', ['current_avatar_id'], ['id'])
+    op.alter_column('user', 'current_avatar_id', server_default=None)
+    op.alter_column('user', 'action_points', server_default=None)
+    op.alter_column('user', 'full_name', type_=sa.String(30), existing_type=sa.String(255), existing_nullable=True)
+    op.alter_column('user', 'hashed_password', type_=sa.String(200), existing_type=sa.String(), existing_nullable=False)
     op.create_table(
         'bodyparts',
         sa.Column('disability_id', sa.Integer(), nullable=False),
@@ -175,9 +164,11 @@ def downgrade():
     op.drop_table('room_participants')
     op.drop_table('room')
     op.drop_table('bodyparts')
-    op.drop_table('item')
-    op.drop_index(op.f('ix_user_email'), table_name='user')
-    op.drop_table('user')
+    op.drop_constraint('user_current_avatar_id_fkey', 'user', type_='foreignkey')
+    op.drop_column('user', 'current_avatar_id')
+    op.drop_column('user', 'action_points')
+    op.alter_column('user', 'full_name', type_=sa.String(255), existing_type=sa.String(30), existing_nullable=True)
+    op.alter_column('user', 'hashed_password', type_=sa.String(), existing_type=sa.String(200), existing_nullable=False)
     op.drop_table('badges')
     op.drop_table('feedback')
     op.drop_table('movements')

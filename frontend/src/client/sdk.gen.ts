@@ -2,7 +2,7 @@
 
 import { type Client, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { avatarsPurchaseAvatarData, avatarsPurchaseAvatarErrors, avatarsPurchaseAvatarResponses, avatarsReadAvatarsData, avatarsReadAvatarsResponses, avatarsReadMyAvatarsData, avatarsReadMyAvatarsResponses, badgesReadBadgesData, badgesReadBadgesResponses, badgesReadMyBadgesData, badgesReadMyBadgesResponses, bodypartsReadBodypartData, bodypartsReadBodypartErrors, bodypartsReadBodypartResponses, bodypartsReadBodypartsData, bodypartsReadBodypartsResponses, coinsReadCoinsData, coinsReadCoinsResponses, feedbackCreateFeedbackData, feedbackCreateFeedbackErrors, feedbackCreateFeedbackResponses, itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, notificationsReadNotificationsData, notificationsReadNotificationsResponses, notificationsUpdateNotificationData, notificationsUpdateNotificationErrors, notificationsUpdateNotificationResponses, policiesReadPoliciesData, policiesReadPoliciesResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, roomsCreateRoomData, roomsCreateRoomErrors, roomsCreateRoomResponses, roomsDeleteRoomData, roomsDeleteRoomErrors, roomsDeleteRoomResponses, roomsFinishRoomData, roomsFinishRoomResponses, roomsJoinRoomData, roomsJoinRoomErrors, roomsJoinRoomResponses, roomsLeaveRoomData, roomsLeaveRoomResponses, roomsReadMyRoomData, roomsReadMyRoomResponses, roomsReadRoomEnvironmentsData, roomsReadRoomEnvironmentsResponses, roomsReadRoomMovementData, roomsReadRoomMovementErrors, roomsReadRoomMovementResponses, roomsReadRoomMovementsData, roomsReadRoomMovementsResponses, roomsReadRoomSummaryData, roomsReadRoomSummaryErrors, roomsReadRoomSummaryResponses, roomsSkipMovementData, roomsSkipMovementResponses, roomsStartRoomData, roomsStartRoomResponses, roomsUpdateRoomSettingsData, roomsUpdateRoomSettingsErrors, roomsUpdateRoomSettingsResponses, statisticsReadMyStatisticsData, statisticsReadMyStatisticsResponses, statisticsUpdateMyStatisticsData, statisticsUpdateMyStatisticsErrors, statisticsUpdateMyStatisticsResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserAvatarData, usersReadUserAvatarErrors, usersReadUserAvatarResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdateEmailMeData, usersUpdateEmailMeErrors, usersUpdateEmailMeResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -160,13 +160,29 @@ export class UsersService {
     /**
      * Update User Me
      *
-     * Update own user.
+     * Update own user, including an owned avatar.
      */
     public static updateUserMe<ThrowOnError extends boolean = true>(options: Options<usersUpdateUserMeData, ThrowOnError>) {
         return (options.client ?? client).patch<usersUpdateUserMeResponses, usersUpdateUserMeErrors, ThrowOnError>({
             responseType: 'json',
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/users/me',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Update Email Me
+     */
+    public static updateEmailMe<ThrowOnError extends boolean = true>(options: Options<usersUpdateEmailMeData, ThrowOnError>) {
+        return (options.client ?? client).patch<usersUpdateEmailMeResponses, usersUpdateEmailMeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/users/me/email',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -226,8 +242,6 @@ export class UsersService {
     
     /**
      * Read User By Id
-     *
-     * Get a specific user by id.
      */
     public static readUserById<ThrowOnError extends boolean = true>(options: Options<usersReadUserByIdData, ThrowOnError>) {
         return (options.client ?? client).get<usersReadUserByIdResponses, usersReadUserByIdErrors, ThrowOnError>({
@@ -253,6 +267,18 @@ export class UsersService {
                 'Content-Type': 'application/json',
                 ...options.headers
             }
+        });
+    }
+    
+    /**
+     * Read User Avatar
+     */
+    public static readUserAvatar<ThrowOnError extends boolean = true>(options: Options<usersReadUserAvatarData, ThrowOnError>) {
+        return (options.client ?? client).get<usersReadUserAvatarResponses, usersReadUserAvatarErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/users/{user_id}/avatar',
+            ...options
         });
     }
 }
@@ -360,6 +386,375 @@ export class ItemsService {
                 'Content-Type': 'application/json',
                 ...options.headers
             }
+        });
+    }
+}
+
+export class FeedbackService {
+    /**
+     * Create Feedback
+     */
+    public static createFeedback<ThrowOnError extends boolean = true>(options: Options<feedbackCreateFeedbackData, ThrowOnError>) {
+        return (options.client ?? client).post<feedbackCreateFeedbackResponses, feedbackCreateFeedbackErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/feedback/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class BodypartsService {
+    /**
+     * Read Bodyparts
+     */
+    public static readBodyparts<ThrowOnError extends boolean = true>(options?: Options<bodypartsReadBodypartsData, ThrowOnError>) {
+        return (options?.client ?? client).get<bodypartsReadBodypartsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/v1/bodyparts/',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Bodypart
+     */
+    public static readBodypart<ThrowOnError extends boolean = true>(options: Options<bodypartsReadBodypartData, ThrowOnError>) {
+        return (options.client ?? client).get<bodypartsReadBodypartResponses, bodypartsReadBodypartErrors, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/v1/bodyparts/{disability_id}',
+            ...options
+        });
+    }
+}
+
+export class CoinsService {
+    /**
+     * Read Coins
+     */
+    public static readCoins<ThrowOnError extends boolean = true>(options?: Options<coinsReadCoinsData, ThrowOnError>) {
+        return (options?.client ?? client).get<coinsReadCoinsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/coins/',
+            ...options
+        });
+    }
+}
+
+export class BadgesService {
+    /**
+     * Read Badges
+     *
+     * Retrieve all available badges.
+     */
+    public static readBadges<ThrowOnError extends boolean = true>(options?: Options<badgesReadBadgesData, ThrowOnError>) {
+        return (options?.client ?? client).get<badgesReadBadgesResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/v1/badges',
+            ...options
+        });
+    }
+    
+    /**
+     * Read My Badges
+     *
+     * Retrieve badges unlocked by the current user.
+     */
+    public static readMyBadges<ThrowOnError extends boolean = true>(options?: Options<badgesReadMyBadgesData, ThrowOnError>) {
+        return (options?.client ?? client).get<badgesReadMyBadgesResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/badges/me',
+            ...options
+        });
+    }
+}
+
+export class AvatarsService {
+    /**
+     * Read Avatars
+     *
+     * Retrieve all available avatars.
+     */
+    public static readAvatars<ThrowOnError extends boolean = true>(options?: Options<avatarsReadAvatarsData, ThrowOnError>) {
+        return (options?.client ?? client).get<avatarsReadAvatarsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/v1/avatars',
+            ...options
+        });
+    }
+    
+    /**
+     * Read My Avatars
+     *
+     * Retrieve avatars owned by the current user.
+     */
+    public static readMyAvatars<ThrowOnError extends boolean = true>(options?: Options<avatarsReadMyAvatarsData, ThrowOnError>) {
+        return (options?.client ?? client).get<avatarsReadMyAvatarsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/avatars/me',
+            ...options
+        });
+    }
+    
+    /**
+     * Purchase Avatar
+     *
+     * Purchase an avatar using action points.
+     */
+    public static purchaseAvatar<ThrowOnError extends boolean = true>(options: Options<avatarsPurchaseAvatarData, ThrowOnError>) {
+        return (options.client ?? client).post<avatarsPurchaseAvatarResponses, avatarsPurchaseAvatarErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/avatars/{avatar_id}/purchase',
+            ...options
+        });
+    }
+}
+
+export class StatisticsService {
+    /**
+     * Read My Statistics
+     */
+    public static readMyStatistics<ThrowOnError extends boolean = true>(options?: Options<statisticsReadMyStatisticsData, ThrowOnError>) {
+        return (options?.client ?? client).get<statisticsReadMyStatisticsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/statistics/me',
+            ...options
+        });
+    }
+    
+    /**
+     * Update My Statistics
+     */
+    public static updateMyStatistics<ThrowOnError extends boolean = true>(options: Options<statisticsUpdateMyStatisticsData, ThrowOnError>) {
+        return (options.client ?? client).patch<statisticsUpdateMyStatisticsResponses, statisticsUpdateMyStatisticsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/statistics/me',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class RoomsService {
+    /**
+     * Create Room
+     */
+    public static createRoom<ThrowOnError extends boolean = true>(options: Options<roomsCreateRoomData, ThrowOnError>) {
+        return (options.client ?? client).post<roomsCreateRoomResponses, roomsCreateRoomErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/create',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Join Room
+     */
+    public static joinRoom<ThrowOnError extends boolean = true>(options: Options<roomsJoinRoomData, ThrowOnError>) {
+        return (options.client ?? client).post<roomsJoinRoomResponses, roomsJoinRoomErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/join',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read My Room
+     */
+    public static readMyRoom<ThrowOnError extends boolean = true>(options?: Options<roomsReadMyRoomData, ThrowOnError>) {
+        return (options?.client ?? client).get<roomsReadMyRoomResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Room Settings
+     */
+    public static updateRoomSettings<ThrowOnError extends boolean = true>(options: Options<roomsUpdateRoomSettingsData, ThrowOnError>) {
+        return (options.client ?? client).patch<roomsUpdateRoomSettingsResponses, roomsUpdateRoomSettingsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/settings',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Room Environments
+     */
+    public static readRoomEnvironments<ThrowOnError extends boolean = true>(options?: Options<roomsReadRoomEnvironmentsData, ThrowOnError>) {
+        return (options?.client ?? client).get<roomsReadRoomEnvironmentsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/environments/',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Room Movements
+     */
+    public static readRoomMovements<ThrowOnError extends boolean = true>(options?: Options<roomsReadRoomMovementsData, ThrowOnError>) {
+        return (options?.client ?? client).get<roomsReadRoomMovementsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/movements/',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Room Movement
+     */
+    public static readRoomMovement<ThrowOnError extends boolean = true>(options: Options<roomsReadRoomMovementData, ThrowOnError>) {
+        return (options.client ?? client).get<roomsReadRoomMovementResponses, roomsReadRoomMovementErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/movements/{movement_id}/',
+            ...options
+        });
+    }
+    
+    /**
+     * Start Room
+     */
+    public static startRoom<ThrowOnError extends boolean = true>(options?: Options<roomsStartRoomData, ThrowOnError>) {
+        return (options?.client ?? client).post<roomsStartRoomResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/start',
+            ...options
+        });
+    }
+    
+    /**
+     * Skip Movement
+     */
+    public static skipMovement<ThrowOnError extends boolean = true>(options?: Options<roomsSkipMovementData, ThrowOnError>) {
+        return (options?.client ?? client).post<roomsSkipMovementResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/skip',
+            ...options
+        });
+    }
+    
+    /**
+     * Finish Room
+     */
+    public static finishRoom<ThrowOnError extends boolean = true>(options?: Options<roomsFinishRoomData, ThrowOnError>) {
+        return (options?.client ?? client).post<roomsFinishRoomResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/finish',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Room Summary
+     */
+    public static readRoomSummary<ThrowOnError extends boolean = true>(options?: Options<roomsReadRoomSummaryData, ThrowOnError>) {
+        return (options?.client ?? client).get<roomsReadRoomSummaryResponses, roomsReadRoomSummaryErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/summary',
+            ...options
+        });
+    }
+    
+    /**
+     * Leave Room
+     */
+    public static leaveRoom<ThrowOnError extends boolean = true>(options?: Options<roomsLeaveRoomData, ThrowOnError>) {
+        return (options?.client ?? client).post<roomsLeaveRoomResponses, unknown, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/me/leave',
+            ...options
+        });
+    }
+    
+    /**
+     * Delete Room
+     */
+    public static deleteRoom<ThrowOnError extends boolean = true>(options: Options<roomsDeleteRoomData, ThrowOnError>) {
+        return (options.client ?? client).delete<roomsDeleteRoomResponses, roomsDeleteRoomErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/rooms/{room_id}/',
+            ...options
+        });
+    }
+}
+
+export class NotificationsService {
+    /**
+     * Read Notifications
+     */
+    public static readNotifications<ThrowOnError extends boolean = true>(options?: Options<notificationsReadNotificationsData, ThrowOnError>) {
+        return (options?.client ?? client).get<notificationsReadNotificationsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/notifications/',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Notification
+     */
+    public static updateNotification<ThrowOnError extends boolean = true>(options: Options<notificationsUpdateNotificationData, ThrowOnError>) {
+        return (options.client ?? client).patch<notificationsUpdateNotificationResponses, notificationsUpdateNotificationErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/notifications/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class PoliciesService {
+    /**
+     * Read Policies
+     */
+    public static readPolicies<ThrowOnError extends boolean = true>(options?: Options<policiesReadPoliciesData, ThrowOnError>) {
+        return (options?.client ?? client).get<policiesReadPoliciesResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/v1/policies',
+            ...options
         });
     }
 }

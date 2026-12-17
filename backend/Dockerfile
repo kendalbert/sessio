@@ -38,11 +38,13 @@ WORKDIR /app/
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#using-the-environment
 ENV PATH="/app/.venv/bin:$PATH"
 
-# Install dependencies
-# Ref: https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers
+# Resolve a lock only when a checked-in lock is not available.
+# The bind mount is read-only; the lock generated here stays in the image.
+COPY pyproject.toml /app/pyproject.toml
+COPY backend/pyproject.toml /app/backend/pyproject.toml
 RUN --mount=type=cache,target=/root/.cache/uv \
-    --mount=type=bind,source=uv.lock,target=uv.lock \
-    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=.,target=/source \
+    if [ -f /source/uv.lock ]; then cp /source/uv.lock /app/uv.lock; uv lock --check; else uv lock; fi && \
     uv sync --frozen --no-install-workspace --package app
 
 COPY ./backend/scripts /app/backend/scripts
@@ -53,13 +55,10 @@ COPY ./backend/app /app/backend/app
 
 COPY --from=frontend-build /app/backend/app/frontend /app/backend/app/frontend
 
-# Sync the project
-# Ref: https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers
+# Sync against the lock already copied/generated above.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    --mount=type=bind,source=uv.lock,target=uv.lock \
-    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --frozen --package app
 
 WORKDIR /app/backend/
 
-CMD ["fastapi", "run", "--workers", "4"]
+CMD ["fastapi", "run", "--workers", "1"]

@@ -5,6 +5,83 @@ export type ClientOptions = {
 };
 
 /**
+ * Avatar
+ */
+export type Avatar = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Price
+     */
+    price?: number;
+    /**
+     * Texture Url
+     */
+    texture_url: string;
+};
+
+/**
+ * AvatarPurchasePublic
+ */
+export type AvatarPurchasePublic = {
+    avatar: Avatar;
+    /**
+     * Action Points
+     */
+    action_points: number;
+};
+
+/**
+ * Badge
+ */
+export type Badge = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Image Url
+     */
+    image_url: string;
+};
+
+/**
+ * BodyPart
+ */
+export type BodyPart = {
+    /**
+     * Disability Id
+     */
+    disability_id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
  * Body_login-login_access_token
  */
 export type Body_login_login_access_token = {
@@ -32,6 +109,80 @@ export type Body_login_login_access_token = {
      * Client Secret
      */
     client_secret?: string | null;
+};
+
+/**
+ * CoinsPublic
+ */
+export type CoinsPublic = {
+    /**
+     * Action Points
+     */
+    action_points: number;
+};
+
+/**
+ * Environment
+ */
+export type Environment = {
+    /**
+     * Id
+     */
+    id?: number | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * EnvironmentsPublic
+ */
+export type EnvironmentsPublic = {
+    /**
+     * Available
+     */
+    available: Array<Environment>;
+    /**
+     * Selected Ids
+     */
+    selected_ids: Array<number>;
+};
+
+/**
+ * Feedback
+ */
+export type Feedback = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * FeedbackCreate
+ */
+export type FeedbackCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
 };
 
 /**
@@ -123,6 +274,50 @@ export type Message = {
 };
 
 /**
+ * Movement
+ */
+export type Movement = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Animation
+     */
+    animation?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Duration Seconds
+     */
+    duration_seconds?: number;
+    /**
+     * Posture
+     */
+    posture?: string | null;
+    /**
+     * Intensity
+     */
+    intensity?: string | null;
+    /**
+     * Goal
+     */
+    goal?: string | null;
+    /**
+     * Is Validated
+     */
+    is_validated?: boolean;
+};
+
+/**
  * NewPassword
  */
 export type NewPassword = {
@@ -134,6 +329,78 @@ export type NewPassword = {
      * New Password
      */
     new_password: string;
+};
+
+/**
+ * NotificationPublic
+ */
+export type NotificationPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Is Read
+     */
+    is_read?: boolean;
+};
+
+/**
+ * NotificationUpdate
+ */
+export type NotificationUpdate = {
+    /**
+     * Notification Id
+     */
+    notification_id: string;
+    /**
+     * Is Read
+     */
+    is_read?: boolean;
+};
+
+/**
+ * ParticipantPublic
+ */
+export type ParticipantPublic = {
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Full Name
+     */
+    full_name: string | null;
+    /**
+     * Avatar Id
+     */
+    avatar_id: string;
+};
+
+/**
+ * PoliciesPublic
+ */
+export type PoliciesPublic = {
+    /**
+     * Terms
+     */
+    terms: string;
+    /**
+     * Privacy
+     */
+    privacy: string;
 };
 
 /**
@@ -159,6 +426,336 @@ export type PrivateUserCreate = {
 };
 
 /**
+ * RoomJoin
+ */
+export type RoomJoin = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * RoomPublic
+ */
+export type RoomPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Host User Id
+     */
+    host_user_id: string;
+    /**
+     * Session Duration Min
+     */
+    session_duration_min: number;
+    /**
+     * Participant Count
+     */
+    participant_count: number;
+    /**
+     * Participants
+     */
+    participants: Array<ParticipantPublic>;
+    /**
+     * Environment Ids
+     */
+    environment_ids: Array<number>;
+    /**
+     * Status
+     */
+    status: 'waiting' | 'running' | 'ready_to_finish';
+    /**
+     * Movement Ids
+     */
+    movement_ids: Array<string>;
+    /**
+     * Current Movement Id
+     */
+    current_movement_id: string | null;
+    /**
+     * Current Movement Index
+     */
+    current_movement_index: number | null;
+    /**
+     * Started At
+     */
+    started_at: string | null;
+    /**
+     * Current Movement Ends At
+     */
+    current_movement_ends_at: string | null;
+    /**
+     * Remaining Seconds
+     */
+    remaining_seconds: number;
+    /**
+     * Step Seconds
+     */
+    step_seconds?: number;
+    /**
+     * Movement Durations Seconds
+     */
+    movement_durations_seconds: Array<number>;
+    /**
+     * Current Movement Duration Seconds
+     */
+    current_movement_duration_seconds: number | null;
+    /**
+     * Planned Duration Seconds
+     */
+    planned_duration_seconds: number;
+    /**
+     * Posture
+     */
+    posture: string | null;
+    /**
+     * Intensity
+     */
+    intensity: string | null;
+    /**
+     * Goal
+     */
+    goal: string | null;
+};
+
+/**
+ * RoomSettings
+ */
+export type RoomSettings = {
+    /**
+     * Session Duration Min
+     */
+    session_duration_min?: number;
+    /**
+     * Environment Ids
+     */
+    environment_ids?: Array<number>;
+    /**
+     * Posture
+     */
+    posture?: string | null;
+    /**
+     * Intensity
+     */
+    intensity?: string | null;
+    /**
+     * Goal
+     */
+    goal?: string | null;
+};
+
+/**
+ * RoomSettingsUpdate
+ */
+export type RoomSettingsUpdate = {
+    /**
+     * Session Duration Min
+     */
+    session_duration_min?: number | null;
+    /**
+     * Environment Ids
+     */
+    environment_ids?: Array<number> | null;
+    /**
+     * Posture
+     */
+    posture?: string | null;
+    /**
+     * Intensity
+     */
+    intensity?: string | null;
+    /**
+     * Goal
+     */
+    goal?: string | null;
+};
+
+/**
+ * RoomSummary
+ */
+export type RoomSummary = {
+    /**
+     * Room Id
+     */
+    room_id: string;
+    /**
+     * Completed Movements
+     */
+    completed_movements: number;
+    /**
+     * Skipped Movements
+     */
+    skipped_movements: number;
+    /**
+     * Duration Seconds
+     */
+    duration_seconds: number;
+    /**
+     * Points Earned
+     */
+    points_earned: number;
+    /**
+     * Action Points
+     */
+    action_points: number;
+    /**
+     * Activity Seconds
+     */
+    activity_seconds: number;
+    /**
+     * Group Seconds
+     */
+    group_seconds: number;
+    /**
+     * Base Points
+     */
+    base_points: number;
+    /**
+     * Group Bonus
+     */
+    group_bonus: number;
+};
+
+/**
+ * SessioUserPublic
+ */
+export type SessioUserPublic = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Is Superuser
+     */
+    is_superuser?: boolean;
+    /**
+     * Full Name
+     */
+    full_name?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Current Avatar Id
+     */
+    current_avatar_id: string;
+    /**
+     * Action Points
+     */
+    action_points: number;
+};
+
+/**
+ * SessioUserUpdateMe
+ */
+export type SessioUserUpdateMe = {
+    /**
+     * Full Name
+     */
+    full_name?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
+    /**
+     * Current Avatar Id
+     */
+    current_avatar_id?: string | null;
+};
+
+/**
+ * StatisticsPublic
+ */
+export type StatisticsPublic = {
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Active Breaks Count
+     */
+    active_breaks_count: number;
+    /**
+     * Completed Exercises Count
+     */
+    completed_exercises_count: number;
+    /**
+     * Average Usage Min
+     */
+    average_usage_min: number;
+    /**
+     * Created Rooms Count
+     */
+    created_rooms_count: number;
+    /**
+     * Average Break Duration Min
+     */
+    average_break_duration_min: number;
+    /**
+     * Physical Activity Hours
+     */
+    physical_activity_hours: number;
+    /**
+     * Total Activity Seconds
+     */
+    total_activity_seconds: number;
+    /**
+     * Total Break Seconds
+     */
+    total_break_seconds: number;
+    /**
+     * Total Usage Seconds
+     */
+    total_usage_seconds: number;
+    /**
+     * Usage Sessions Count
+     */
+    usage_sessions_count: number;
+    /**
+     * Group Breaks Count
+     */
+    group_breaks_count: number;
+    /**
+     * Current Streak
+     */
+    current_streak: number;
+    /**
+     * Best Streak
+     */
+    best_streak: number;
+};
+
+/**
+ * StatisticsUpdate
+ */
+export type StatisticsUpdate = {
+    /**
+     * Usage Session Id
+     */
+    usage_session_id: string;
+    /**
+     * Usage Seconds
+     */
+    usage_seconds: number;
+};
+
+/**
  * Token
  */
 export type Token = {
@@ -170,6 +767,16 @@ export type Token = {
      * Token Type
      */
     token_type?: string;
+};
+
+/**
+ * UpdateEmail
+ */
+export type UpdateEmail = {
+    /**
+     * Email
+     */
+    email: string;
 };
 
 /**
@@ -210,6 +817,24 @@ export type UserCreate = {
      * Password
      */
     password: string;
+};
+
+/**
+ * UserProfilePublic
+ */
+export type UserProfilePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Full Name
+     */
+    full_name: string | null;
+    /**
+     * Current Avatar Id
+     */
+    current_avatar_id: string;
 };
 
 /**
@@ -284,20 +909,6 @@ export type UserUpdate = {
      * Password
      */
     password?: string | null;
-};
-
-/**
- * UserUpdateMe
- */
-export type UserUpdateMe = {
-    /**
-     * Full Name
-     */
-    full_name?: string | null;
-    /**
-     * Email
-     */
-    email?: string | null;
 };
 
 /**
@@ -554,13 +1165,13 @@ export type usersReadUserMeResponses = {
     /**
      * Successful Response
      */
-    200: UserPublic;
+    200: SessioUserPublic;
 };
 
 export type usersReadUserMeResponse = usersReadUserMeResponses[keyof usersReadUserMeResponses];
 
 export type usersUpdateUserMeData = {
-    body: UserUpdateMe;
+    body: SessioUserUpdateMe;
     path?: never;
     query?: never;
     url: '/api/v1/users/me';
@@ -579,10 +1190,35 @@ export type usersUpdateUserMeResponses = {
     /**
      * Successful Response
      */
-    200: UserPublic;
+    200: SessioUserPublic;
 };
 
 export type usersUpdateUserMeResponse = usersUpdateUserMeResponses[keyof usersUpdateUserMeResponses];
+
+export type usersUpdateEmailMeData = {
+    body: UpdateEmail;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me/email';
+};
+
+export type usersUpdateEmailMeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type usersUpdateEmailMeError = usersUpdateEmailMeErrors[keyof usersUpdateEmailMeErrors];
+
+export type usersUpdateEmailMeResponses = {
+    /**
+     * Successful Response
+     */
+    200: SessioUserPublic;
+};
+
+export type usersUpdateEmailMeResponse = usersUpdateEmailMeResponses[keyof usersUpdateEmailMeResponses];
 
 export type usersUpdatePasswordMeData = {
     body: UpdatePassword;
@@ -687,9 +1323,11 @@ export type usersReadUserByIdError = usersReadUserByIdErrors[keyof usersReadUser
 
 export type usersReadUserByIdResponses = {
     /**
+     * Response Users-Read User By Id
+     *
      * Successful Response
      */
-    200: UserPublic;
+    200: UserPublic | UserProfilePublic;
 };
 
 export type usersReadUserByIdResponse = usersReadUserByIdResponses[keyof usersReadUserByIdResponses];
@@ -723,6 +1361,36 @@ export type usersUpdateUserResponses = {
 };
 
 export type usersUpdateUserResponse = usersUpdateUserResponses[keyof usersUpdateUserResponses];
+
+export type usersReadUserAvatarData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{user_id}/avatar';
+};
+
+export type usersReadUserAvatarErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type usersReadUserAvatarError = usersReadUserAvatarErrors[keyof usersReadUserAvatarErrors];
+
+export type usersReadUserAvatarResponses = {
+    /**
+     * Successful Response
+     */
+    200: Avatar;
+};
+
+export type usersReadUserAvatarResponse = usersReadUserAvatarResponses[keyof usersReadUserAvatarResponses];
 
 export type utilsTestEmailData = {
     body?: never;
@@ -920,6 +1588,576 @@ export type itemsUpdateItemResponses = {
 };
 
 export type itemsUpdateItemResponse = itemsUpdateItemResponses[keyof itemsUpdateItemResponses];
+
+export type feedbackCreateFeedbackData = {
+    body: FeedbackCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/feedback/';
+};
+
+export type feedbackCreateFeedbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackCreateFeedbackError = feedbackCreateFeedbackErrors[keyof feedbackCreateFeedbackErrors];
+
+export type feedbackCreateFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    201: Feedback;
+};
+
+export type feedbackCreateFeedbackResponse = feedbackCreateFeedbackResponses[keyof feedbackCreateFeedbackResponses];
+
+export type bodypartsReadBodypartsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/bodyparts/';
+};
+
+export type bodypartsReadBodypartsResponses = {
+    /**
+     * Response Bodyparts-Read Bodyparts
+     *
+     * Successful Response
+     */
+    200: Array<BodyPart>;
+};
+
+export type bodypartsReadBodypartsResponse = bodypartsReadBodypartsResponses[keyof bodypartsReadBodypartsResponses];
+
+export type bodypartsReadBodypartData = {
+    body?: never;
+    path: {
+        /**
+         * Disability Id
+         */
+        disability_id: number;
+    };
+    query?: never;
+    url: '/api/v1/bodyparts/{disability_id}';
+};
+
+export type bodypartsReadBodypartErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type bodypartsReadBodypartError = bodypartsReadBodypartErrors[keyof bodypartsReadBodypartErrors];
+
+export type bodypartsReadBodypartResponses = {
+    /**
+     * Successful Response
+     */
+    200: BodyPart;
+};
+
+export type bodypartsReadBodypartResponse = bodypartsReadBodypartResponses[keyof bodypartsReadBodypartResponses];
+
+export type coinsReadCoinsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/coins/';
+};
+
+export type coinsReadCoinsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CoinsPublic;
+};
+
+export type coinsReadCoinsResponse = coinsReadCoinsResponses[keyof coinsReadCoinsResponses];
+
+export type badgesReadBadgesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/badges';
+};
+
+export type badgesReadBadgesResponses = {
+    /**
+     * Response Badges-Read Badges
+     *
+     * Successful Response
+     */
+    200: Array<Badge>;
+};
+
+export type badgesReadBadgesResponse = badgesReadBadgesResponses[keyof badgesReadBadgesResponses];
+
+export type badgesReadMyBadgesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/badges/me';
+};
+
+export type badgesReadMyBadgesResponses = {
+    /**
+     * Response Badges-Read My Badges
+     *
+     * Successful Response
+     */
+    200: Array<Badge>;
+};
+
+export type badgesReadMyBadgesResponse = badgesReadMyBadgesResponses[keyof badgesReadMyBadgesResponses];
+
+export type avatarsReadAvatarsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/avatars';
+};
+
+export type avatarsReadAvatarsResponses = {
+    /**
+     * Response Avatars-Read Avatars
+     *
+     * Successful Response
+     */
+    200: Array<Avatar>;
+};
+
+export type avatarsReadAvatarsResponse = avatarsReadAvatarsResponses[keyof avatarsReadAvatarsResponses];
+
+export type avatarsReadMyAvatarsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/avatars/me';
+};
+
+export type avatarsReadMyAvatarsResponses = {
+    /**
+     * Response Avatars-Read My Avatars
+     *
+     * Successful Response
+     */
+    200: Array<Avatar>;
+};
+
+export type avatarsReadMyAvatarsResponse = avatarsReadMyAvatarsResponses[keyof avatarsReadMyAvatarsResponses];
+
+export type avatarsPurchaseAvatarData = {
+    body?: never;
+    path: {
+        /**
+         * Avatar Id
+         */
+        avatar_id: string;
+    };
+    query?: never;
+    url: '/api/v1/avatars/{avatar_id}/purchase';
+};
+
+export type avatarsPurchaseAvatarErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type avatarsPurchaseAvatarError = avatarsPurchaseAvatarErrors[keyof avatarsPurchaseAvatarErrors];
+
+export type avatarsPurchaseAvatarResponses = {
+    /**
+     * Successful Response
+     */
+    200: AvatarPurchasePublic;
+};
+
+export type avatarsPurchaseAvatarResponse = avatarsPurchaseAvatarResponses[keyof avatarsPurchaseAvatarResponses];
+
+export type statisticsReadMyStatisticsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/statistics/me';
+};
+
+export type statisticsReadMyStatisticsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StatisticsPublic;
+};
+
+export type statisticsReadMyStatisticsResponse = statisticsReadMyStatisticsResponses[keyof statisticsReadMyStatisticsResponses];
+
+export type statisticsUpdateMyStatisticsData = {
+    body: StatisticsUpdate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/statistics/me';
+};
+
+export type statisticsUpdateMyStatisticsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type statisticsUpdateMyStatisticsError = statisticsUpdateMyStatisticsErrors[keyof statisticsUpdateMyStatisticsErrors];
+
+export type statisticsUpdateMyStatisticsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StatisticsPublic;
+};
+
+export type statisticsUpdateMyStatisticsResponse = statisticsUpdateMyStatisticsResponses[keyof statisticsUpdateMyStatisticsResponses];
+
+export type roomsCreateRoomData = {
+    body: RoomSettings;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/create';
+};
+
+export type roomsCreateRoomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type roomsCreateRoomError = roomsCreateRoomErrors[keyof roomsCreateRoomErrors];
+
+export type roomsCreateRoomResponses = {
+    /**
+     * Successful Response
+     */
+    201: RoomPublic;
+};
+
+export type roomsCreateRoomResponse = roomsCreateRoomResponses[keyof roomsCreateRoomResponses];
+
+export type roomsJoinRoomData = {
+    body: RoomJoin;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/join';
+};
+
+export type roomsJoinRoomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type roomsJoinRoomError = roomsJoinRoomErrors[keyof roomsJoinRoomErrors];
+
+export type roomsJoinRoomResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomPublic;
+};
+
+export type roomsJoinRoomResponse = roomsJoinRoomResponses[keyof roomsJoinRoomResponses];
+
+export type roomsReadMyRoomData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me';
+};
+
+export type roomsReadMyRoomResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomPublic;
+};
+
+export type roomsReadMyRoomResponse = roomsReadMyRoomResponses[keyof roomsReadMyRoomResponses];
+
+export type roomsUpdateRoomSettingsData = {
+    body: RoomSettingsUpdate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me/settings';
+};
+
+export type roomsUpdateRoomSettingsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type roomsUpdateRoomSettingsError = roomsUpdateRoomSettingsErrors[keyof roomsUpdateRoomSettingsErrors];
+
+export type roomsUpdateRoomSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomPublic;
+};
+
+export type roomsUpdateRoomSettingsResponse = roomsUpdateRoomSettingsResponses[keyof roomsUpdateRoomSettingsResponses];
+
+export type roomsReadRoomEnvironmentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me/environments/';
+};
+
+export type roomsReadRoomEnvironmentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EnvironmentsPublic;
+};
+
+export type roomsReadRoomEnvironmentsResponse = roomsReadRoomEnvironmentsResponses[keyof roomsReadRoomEnvironmentsResponses];
+
+export type roomsReadRoomMovementsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me/movements/';
+};
+
+export type roomsReadRoomMovementsResponses = {
+    /**
+     * Response Rooms-Read Room Movements
+     *
+     * Successful Response
+     */
+    200: Array<Movement>;
+};
+
+export type roomsReadRoomMovementsResponse = roomsReadRoomMovementsResponses[keyof roomsReadRoomMovementsResponses];
+
+export type roomsReadRoomMovementData = {
+    body?: never;
+    path: {
+        /**
+         * Movement Id
+         */
+        movement_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/me/movements/{movement_id}/';
+};
+
+export type roomsReadRoomMovementErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type roomsReadRoomMovementError = roomsReadRoomMovementErrors[keyof roomsReadRoomMovementErrors];
+
+export type roomsReadRoomMovementResponses = {
+    /**
+     * Successful Response
+     */
+    200: Movement;
+};
+
+export type roomsReadRoomMovementResponse = roomsReadRoomMovementResponses[keyof roomsReadRoomMovementResponses];
+
+export type roomsStartRoomData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me/start';
+};
+
+export type roomsStartRoomResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomPublic;
+};
+
+export type roomsStartRoomResponse = roomsStartRoomResponses[keyof roomsStartRoomResponses];
+
+export type roomsSkipMovementData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me/skip';
+};
+
+export type roomsSkipMovementResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomPublic;
+};
+
+export type roomsSkipMovementResponse = roomsSkipMovementResponses[keyof roomsSkipMovementResponses];
+
+export type roomsFinishRoomData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me/finish';
+};
+
+export type roomsFinishRoomResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomSummary;
+};
+
+export type roomsFinishRoomResponse = roomsFinishRoomResponses[keyof roomsFinishRoomResponses];
+
+export type roomsReadRoomSummaryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Room Id
+         */
+        room_id?: string | null;
+    };
+    url: '/api/v1/rooms/summary';
+};
+
+export type roomsReadRoomSummaryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type roomsReadRoomSummaryError = roomsReadRoomSummaryErrors[keyof roomsReadRoomSummaryErrors];
+
+export type roomsReadRoomSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomSummary;
+};
+
+export type roomsReadRoomSummaryResponse = roomsReadRoomSummaryResponses[keyof roomsReadRoomSummaryResponses];
+
+export type roomsLeaveRoomData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms/me/leave';
+};
+
+export type roomsLeaveRoomResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type roomsLeaveRoomResponse = roomsLeaveRoomResponses[keyof roomsLeaveRoomResponses];
+
+export type roomsDeleteRoomData = {
+    body?: never;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/';
+};
+
+export type roomsDeleteRoomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type roomsDeleteRoomError = roomsDeleteRoomErrors[keyof roomsDeleteRoomErrors];
+
+export type roomsDeleteRoomResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type roomsDeleteRoomResponse = roomsDeleteRoomResponses[keyof roomsDeleteRoomResponses];
+
+export type notificationsReadNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/notifications/';
+};
+
+export type notificationsReadNotificationsResponses = {
+    /**
+     * Response Notifications-Read Notifications
+     *
+     * Successful Response
+     */
+    200: Array<NotificationPublic>;
+};
+
+export type notificationsReadNotificationsResponse = notificationsReadNotificationsResponses[keyof notificationsReadNotificationsResponses];
+
+export type notificationsUpdateNotificationData = {
+    body: NotificationUpdate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/notifications/';
+};
+
+export type notificationsUpdateNotificationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type notificationsUpdateNotificationError = notificationsUpdateNotificationErrors[keyof notificationsUpdateNotificationErrors];
+
+export type notificationsUpdateNotificationResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationPublic;
+};
+
+export type notificationsUpdateNotificationResponse = notificationsUpdateNotificationResponses[keyof notificationsUpdateNotificationResponses];
+
+export type policiesReadPoliciesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/policies';
+};
+
+export type policiesReadPoliciesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PoliciesPublic;
+};
+
+export type policiesReadPoliciesResponse = policiesReadPoliciesResponses[keyof policiesReadPoliciesResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

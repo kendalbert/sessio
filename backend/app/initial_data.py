@@ -3,6 +3,7 @@ from pathlib import Path
 
 from sqlmodel import Session
 
+from app.core.config import settings
 from app.core.db import engine, init_db
 
 logging.basicConfig(level=logging.INFO)
@@ -14,8 +15,9 @@ MOCK_DATA_PATH = Path(__file__).resolve().parent.parent / "scripts" / "mock_data
 def init() -> None:
     with Session(engine) as session:
         init_db(session)
-    with engine.begin() as connection:
-        connection.exec_driver_sql(MOCK_DATA_PATH.read_text())
+    if settings.FASTAPI_ENV == "development":
+        with engine.begin() as connection:
+            connection.exec_driver_sql(MOCK_DATA_PATH.read_text())
 
 
 def main() -> None:
