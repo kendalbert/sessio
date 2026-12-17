@@ -8,8 +8,45 @@ import {
 import { roomError } from "@/hooks/useActiveRoom"
 
 const card = "rounded-2xl border border-slate-200 bg-white p-4"
-const field =
-  "mt-2 w-full rounded-xl border border-slate-300 bg-white p-2 text-sm text-[#1e1b2e]"
+
+const GOAL_OPTIONS: {
+  value: string
+  label: string
+  borderClass: string
+  textClass: string
+  activeClass: string
+}[] = [
+  {
+    value: "",
+    label: "Sans préférence",
+    borderClass: "border-slate-200",
+    textClass: "text-[#52525b]",
+    activeClass: "bg-[#ebe7f5] ring-2 ring-[#7567d8] text-[#1e1b2e]",
+  },
+  {
+    value: "mobility",
+    label: "Mobilité",
+    borderClass: "border-[#f3b69c]",
+    textClass: "text-[#e86238]",
+    activeClass: "bg-[#fbe4da] ring-2 ring-[#e86238]",
+  },
+  {
+    value: "relaxation",
+    label: "Détente",
+    borderClass: "border-[#f5c2dc]",
+    textClass: "text-[#db2777]",
+    activeClass: "bg-[#fce7f3] ring-2 ring-[#ec4899]",
+  },
+]
+
+const POSTURE_OPTIONS: {
+  value: string
+  label: string
+}[] = [
+  { value: "", label: "Sans préférence" },
+  { value: "seated", label: "Assis" },
+  { value: "standing", label: "Debout" },
+]
 
 export function RoomConfiguration({
   room,
@@ -40,6 +77,11 @@ export function RoomConfiguration({
     posture !== (room.posture ?? "") ||
     [...selected].sort((a, b) => a - b).join() !==
       [...room.environment_ids].sort((a, b) => a - b).join()
+  const extraGoal =
+    goal && !["mobility", "relaxation"].includes(goal) ? goal : null
+  const extraPosture =
+    posture && !["seated", "standing"].includes(posture) ? posture : null
+
   return (
     <form
       className="space-y-3"
@@ -73,41 +115,69 @@ export function RoomConfiguration({
           />
         </section>
         <section className={card}>
-          <label htmlFor="room-goal" className="text-sm font-semibold">
-            Objectif
-          </label>
-          <select
-            id="room-goal"
-            value={goal}
-            onChange={(e) => setGoal(e.target.value)}
-            className={field}
-          >
-            <option value="">Sans préférence</option>
-            <option value="mobility">Mobilité</option>
-            <option value="relaxation">Détente</option>
-            {goal && !["mobility", "relaxation"].includes(goal) && (
-              <option value={goal}>{goal}</option>
+          <span className="block text-sm font-semibold">Objectif</span>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            {GOAL_OPTIONS.map((opt) => {
+              const isSelected = goal === opt.value
+              return (
+                <button
+                  key={opt.value || "none"}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setGoal(opt.value)}
+                  className={`rounded-xl border px-3 py-2.5 text-center text-xs font-bold transition ${opt.borderClass} ${opt.textClass} ${
+                    isSelected
+                      ? opt.activeClass
+                      : "bg-white opacity-90 hover:opacity-100"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              )
+            })}
+            {extraGoal && (
+              <button
+                type="button"
+                aria-pressed={true}
+                onClick={() => setGoal(extraGoal)}
+                className="rounded-xl border border-[#c7c0f5] bg-[#ebe7fa] px-3 py-2.5 text-center text-xs font-bold text-[#5a4fcf] ring-2 ring-[#6d5dfc] transition"
+              >
+                {extraGoal}
+              </button>
             )}
-          </select>
-          <label
-            htmlFor="room-posture"
-            className="mt-3 block text-sm font-semibold"
-          >
-            Posture
-          </label>
-          <select
-            id="room-posture"
-            value={posture}
-            onChange={(e) => setPosture(e.target.value)}
-            className={field}
-          >
-            <option value="">Sans préférence</option>
-            <option value="seated">Assis</option>
-            <option value="standing">Debout</option>
-            {posture && !["seated", "standing"].includes(posture) && (
-              <option value={posture}>{posture}</option>
+          </div>
+
+          <span className="mt-4 block text-sm font-semibold">Posture</span>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            {POSTURE_OPTIONS.map((opt) => {
+              const isSelected = posture === opt.value
+              return (
+                <button
+                  key={opt.value || "none"}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setPosture(opt.value)}
+                  className={`h-11 rounded-xl px-3 text-xs font-bold transition ${
+                    isSelected
+                      ? "bg-[#7567d8] text-white shadow-2xs"
+                      : "bg-[#ebe7f5] text-[#1e1b2e] hover:bg-[#e1dbf0]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              )
+            })}
+            {extraPosture && (
+              <button
+                type="button"
+                aria-pressed={true}
+                onClick={() => setPosture(extraPosture)}
+                className="h-11 rounded-xl bg-[#7567d8] px-3 text-xs font-bold text-white shadow-2xs transition"
+              >
+                {extraPosture}
+              </button>
             )}
-          </select>
+          </div>
         </section>
         <section className={card}>
           <h2 className="font-bold">Environnement</h2>

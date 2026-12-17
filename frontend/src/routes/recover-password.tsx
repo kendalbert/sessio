@@ -9,7 +9,6 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { LoginService } from "@/client"
-import { AuthLayout } from "@/components/Common/AuthLayout"
 import {
   Form,
   FormControl,
@@ -78,53 +77,69 @@ function RecoverPassword() {
   }
 
   return (
-    <AuthLayout>
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-col gap-6"
-        >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Password Recovery</h1>
-          </div>
+    <div className="flex min-h-svh w-full items-center justify-center bg-[#f4f4f5] px-4 py-10 text-[#1e1b2e]">
+      <div className="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex flex-col gap-6"
+          >
+            <div className="flex flex-col items-center gap-2 text-center">
+              <span className="rounded-full bg-[#ebe6f5] px-3 py-1 text-[11px] font-bold tracking-wider text-[#5a4fcf] uppercase">
+                Compte
+              </span>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#1e1b2e]">
+                Password Recovery
+              </h1>
+              <p className="text-xs text-[#52525b]">
+                Saisis ton adresse email pour recevoir un lien de récupération.
+              </p>
+            </div>
 
-          <div className="grid gap-4">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      data-testid="email-input"
-                      placeholder="user@example.com"
-                      type="email"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-bold text-[#1e1b2e]">
+                      Email
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        data-testid="email-input"
+                        placeholder="user@example.com"
+                        type="email"
+                        className="h-11 rounded-xl border-slate-300 bg-[#faf9ff] text-[#1e1b2e] focus-visible:border-[#5a4fcf] focus-visible:ring-[#5a4fcf]/20"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <LoadingButton
-              type="submit"
-              className="w-full"
-              loading={mutation.isPending}
-            >
-              Continue
-            </LoadingButton>
-          </div>
+              <LoadingButton
+                type="submit"
+                className="h-11 w-full rounded-2xl bg-[#e86238] text-sm font-bold text-white shadow-sm transition hover:bg-[#d6542c]"
+                loading={mutation.isPending}
+              >
+                Continue
+              </LoadingButton>
+            </div>
 
-          <div className="text-center text-sm">
-            Remember your password?{" "}
-            <RouterLink to="/login" className="underline underline-offset-4">
-              Log in
-            </RouterLink>
-          </div>
-        </form>
-      </Form>
-    </AuthLayout>
+            <div className="text-center text-sm text-[#52525b]">
+              Remember your password?{" "}
+              <RouterLink
+                to="/login"
+                className="font-bold text-[#5a4fcf] underline underline-offset-4 hover:text-[#4840a8]"
+              >
+                Log in
+              </RouterLink>
+            </div>
+          </form>
+        </Form>
+      </div>
+    </div>
   )
 }
