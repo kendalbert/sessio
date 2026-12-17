@@ -91,6 +91,9 @@ export function useActiveRoom(userId: string | undefined) {
             }
             setError("La salle a été fermée. Aucun bilan disponible.")
           }
+          void queryClient.invalidateQueries({
+            queryKey: ["notifications", "me", userId],
+          })
           setRoom(null)
           setSyncError("")
         } else {
@@ -105,7 +108,7 @@ export function useActiveRoom(userId: string | undefined) {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [roomId, busy, queryClient])
+  }, [roomId, busy, queryClient, userId])
 
   const run = async (action: () => Promise<void>) => {
     if (busyRef.current) return
@@ -159,10 +162,16 @@ export function useActiveRoom(userId: string | undefined) {
   const start = () =>
     run(async () => {
       setRoom((await RoomsService.startRoom()).data)
+      void queryClient.invalidateQueries({
+        queryKey: ["notifications", "me", userId],
+      })
     })
   const skip = () =>
     run(async () => {
       setRoom((await RoomsService.skipMovement()).data)
+      void queryClient.invalidateQueries({
+        queryKey: ["notifications", "me", userId],
+      })
     })
   const leave = () =>
     run(async () => {

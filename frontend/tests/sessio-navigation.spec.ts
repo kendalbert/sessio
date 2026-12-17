@@ -15,6 +15,10 @@ test("Sessio changes tabs without changing URL or making API requests", async ({
     "data-ready",
     "true",
   )
+  await expect(page.getByTestId("sessio-notification-bell")).toHaveAttribute(
+    "data-ready",
+    "true",
+  )
   const apiRequests: string[] = []
   page.on("request", (request) => {
     if (new URL(request.url()).pathname.startsWith("/api/v1/")) {

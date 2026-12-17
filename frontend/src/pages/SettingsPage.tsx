@@ -2,10 +2,8 @@ import { ArrowLeft, Camera, ChevronRight } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import type { SessioUserPublic } from "@/client"
 import { CalendarExport } from "@/components/settings/CalendarExport"
-import {
-  NotificationsPanel,
-  PoliciesPanel,
-} from "@/components/settings/ServerInformation"
+import { NotificationPreferences } from "@/components/settings/NotificationPreferences"
+import { PoliciesPanel } from "@/components/settings/ServerInformation"
 import {
   readDefaultDuration,
   saveDefaultDuration,
@@ -539,6 +537,7 @@ export function SettingsPage({
                 <MenuRow
                   disabled={!user || actions.busy}
                   onClick={() => open("notifications")}
+                  hint="Push, rappels et e-mails"
                 >
                   Notifications
                 </MenuRow>
@@ -607,7 +606,7 @@ export function SettingsPage({
               )}
               {shown === "preferences" && <PreferencesForm userId={user.id} />}
               {shown === "notifications" && (
-                <NotificationsPanel userId={user.id} />
+                <NotificationPreferences userId={user.id} />
               )}
               {shown === "calendar" && <CalendarExport userId={user.id} />}
               {shown === "feedback" && <FeedbackForm actions={actions} />}

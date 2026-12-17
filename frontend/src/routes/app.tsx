@@ -55,6 +55,7 @@ function SessioApp() {
           home: (
             <HomePage
               firstName={firstName}
+              userId={user?.id}
               onOpenActivePause={() => selectPage("active-pause")}
             />
           ),
