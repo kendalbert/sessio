@@ -9,7 +9,10 @@ test("notification preferences persist locally after a reload", async ({
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("button", { name: "Paramètres", exact: true })
       .click()
-    await page.getByRole("button", { name: /^Notifications/ }).click()
+    await page
+      .getByRole("region", { name: "Préférences et calendrier" })
+      .getByRole("button", { name: /^Notifications/ })
+      .click()
   }
   await openPreferences()
   const push = page.getByRole("switch", { name: "Notifications push" })
