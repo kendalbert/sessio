@@ -2,7 +2,9 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import col, delete, func, select
+from pydantic import EmailStr
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Field, SQLModel, col, func, select
 
 from app import crud
 from app.api.deps import (
@@ -13,8 +15,10 @@ from app.api.deps import (
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 from app.models import (
-    Item,
+    DEFAULT_AVATAR_ID,
+    Avatar,
     Message,
+    UnlockedAvatar,
     UpdatePassword,
     User,
     UserCreate,
@@ -24,9 +28,29 @@ from app.models import (
     UserUpdate,
     UserUpdateMe,
 )
+from app.services.room_service import delete_account
 from app.utils import generate_new_account_email, send_email
 
 router = APIRouter(prefix="/users", tags=["users"])
+
+
+class SessioUserUpdateMe(UserUpdateMe):
+    current_avatar_id: uuid.UUID | None = None
+
+
+class SessioUserPublic(UserPublic):
+    current_avatar_id: uuid.UUID
+    action_points: int
+
+
+class UserProfilePublic(SQLModel):
+    id: uuid.UUID
+    full_name: str | None
+    current_avatar_id: uuid.UUID
+
+
+class UpdateEmail(SQLModel):
+    email: EmailStr = Field(max_length=255)
 
 
 @router.get(
@@ -78,26 +102,55 @@ def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
     return user
 
 
-@router.patch("/me", response_model=UserPublic)
+@router.patch("/me", response_model=SessioUserPublic)
 def update_user_me(
-    *, session: SessionDep, user_in: UserUpdateMe, current_user: CurrentUser
+    *, session: SessionDep, user_in: SessioUserUpdateMe, current_user: CurrentUser
 ) -> Any:
-    """
-    Update own user.
-    """
-
-    if user_in.email:
-        existing_user = crud.get_user_by_email(session=session, email=user_in.email)
-        if existing_user and existing_user.id != current_user.id:
-            raise HTTPException(
-                status_code=409, detail="User with this email already exists"
-            )
+    """Update own user, including an owned avatar."""
+    user = session.exec(
+        select(User)
+        .where(User.id == current_user.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
     user_data = user_in.model_dump(exclude_unset=True)
-    current_user.sqlmodel_update(user_data)
-    session.add(current_user)
-    session.commit()
-    session.refresh(current_user)
-    return current_user
+    if "email" in user_data:
+        if user_in.email is None:
+            raise HTTPException(422, "Email cannot be null")
+        existing_user = crud.get_user_by_email(session=session, email=user_in.email)
+        if existing_user and existing_user.id != user.id:
+            raise HTTPException(409, "User with this email already exists")
+    if "current_avatar_id" in user_data:
+        avatar_id = user_in.current_avatar_id
+        if avatar_id is None:
+            raise HTTPException(422, "Avatar cannot be null")
+        if session.get(Avatar, avatar_id) is None:
+            raise HTTPException(404, "Avatar not found")
+        if (
+            avatar_id not in (DEFAULT_AVATAR_ID, user.current_avatar_id)
+            and session.get(UnlockedAvatar, (user.id, avatar_id)) is None
+        ):
+            raise HTTPException(403, "Avatar not unlocked")
+    user.sqlmodel_update(user_data)
+    session.add(user)
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(409, "Profile update conflicts with existing data")
+    session.refresh(user)
+    return user
+
+
+@router.patch("/me/email", response_model=SessioUserPublic)
+def update_email_me(
+    *, session: SessionDep, current_user: CurrentUser, body: UpdateEmail
+) -> Any:
+    return update_user_me(
+        session=session,
+        current_user=current_user,
+        user_in=SessioUserUpdateMe(email=body.email),
+    )
 
 
 @router.patch("/me/password", response_model=Message)
@@ -121,7 +174,7 @@ def update_password_me(
     return Message(message="Password updated successfully")
 
 
-@router.get("/me", response_model=UserPublic)
+@router.get("/me", response_model=SessioUserPublic)
 def read_user_me(current_user: CurrentUser) -> Any:
     """
     Get current user.
@@ -138,8 +191,7 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
-    session.delete(current_user)
-    session.commit()
+    delete_account(session, current_user.id)
     return Message(message="User deleted successfully")
 
 
@@ -159,24 +211,31 @@ def register_user(session: SessionDep, user_in: UserRegister) -> Any:
     return user
 
 
-@router.get("/{user_id}", response_model=UserPublic)
+@router.get("/{user_id}", response_model=UserPublic | UserProfilePublic)
 def read_user_by_id(
     user_id: uuid.UUID, session: SessionDep, current_user: CurrentUser
 ) -> Any:
-    """
-    Get a specific user by id.
-    """
     user = session.get(User, user_id)
-    if user == current_user:
-        return user
-    if not current_user.is_superuser:
-        raise HTTPException(
-            status_code=403,
-            detail="The user doesn't have enough privileges",
-        )
     if user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    return user
+        raise HTTPException(404, "User not found")
+    if user.id == current_user.id or current_user.is_superuser:
+        return UserPublic.model_validate(user)
+    if not user.is_active:
+        raise HTTPException(404, "User not found")
+    return UserProfilePublic.model_validate(user)
+
+
+@router.get("/{user_id}/avatar", response_model=Avatar)
+def read_user_avatar(
+    user_id: uuid.UUID, session: SessionDep, current_user: CurrentUser
+) -> Avatar:
+    user = session.get(User, user_id)
+    if user is None or (not user.is_active and not current_user.is_superuser):
+        raise HTTPException(404, "User not found")
+    avatar = session.get(Avatar, user.current_avatar_id)
+    if avatar is None:
+        raise HTTPException(404, "Avatar not found")
+    return avatar
 
 
 @router.patch(
@@ -225,8 +284,5 @@ def delete_user(
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
-    statement = delete(Item).where(col(Item.owner_id) == user_id)
-    session.exec(statement)
-    session.delete(user)
-    session.commit()
+    delete_account(session, user_id)
     return Message(message="User deleted successfully")

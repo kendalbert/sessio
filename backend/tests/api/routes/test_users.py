@@ -114,7 +114,7 @@ def test_get_existing_user_current_user(client: TestClient, db: Session) -> None
     assert existing_user.email == api_user["email"]
 
 
-def test_get_existing_user_permissions_error(
+def test_get_existing_user_public_profile(
     db: Session,
     client: TestClient,
     normal_user_token_headers: dict[str, str],
@@ -125,11 +125,18 @@ def test_get_existing_user_permissions_error(
         f"{settings.API_V1_STR}/users/{user.id}",
         headers=normal_user_token_headers,
     )
-    assert r.status_code == 403
-    assert r.json() == {"detail": "The user doesn't have enough privileges"}
+    assert r.status_code == 200
+    assert r.json() == {
+        "id": str(user.id),
+        "full_name": user.full_name,
+        "current_avatar_id": str(user.current_avatar_id),
+    }
+    assert "email" not in r.json()
+    assert "action_points" not in r.json()
+    assert "hashed_password" not in r.json()
 
 
-def test_get_non_existing_user_permissions_error(
+def test_get_non_existing_user_returns_not_found(
     client: TestClient,
     normal_user_token_headers: dict[str, str],
 ) -> None:
@@ -139,8 +146,21 @@ def test_get_non_existing_user_permissions_error(
         f"{settings.API_V1_STR}/users/{user_id}",
         headers=normal_user_token_headers,
     )
-    assert r.status_code == 403
-    assert r.json() == {"detail": "The user doesn't have enough privileges"}
+    assert r.status_code == 404
+    assert r.json() == {"detail": "User not found"}
+
+
+def test_get_inactive_user_returns_not_found(
+    db: Session, client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    user = create_random_user(db)
+    user.is_active = False
+    db.add(user)
+    db.commit()
+    response = client.get(
+        f"{settings.API_V1_STR}/users/{user.id}", headers=normal_user_token_headers
+    )
+    assert response.status_code == 404
 
 
 def test_create_user_existing_username(
@@ -319,7 +339,7 @@ def test_update_password_me_same_password_error(
 def test_register_user(client: TestClient, db: Session) -> None:
     username = random_email()
     password = random_lower_string()
-    full_name = random_lower_string()
+    full_name = random_lower_string()[:30]
     data = {"email": username, "password": password, "full_name": full_name}
     r = client.post(
         f"{settings.API_V1_STR}/users/signup",
@@ -341,7 +361,7 @@ def test_register_user(client: TestClient, db: Session) -> None:
 
 def test_register_user_already_exists_error(client: TestClient) -> None:
     password = random_lower_string()
-    full_name = random_lower_string()
+    full_name = random_lower_string()[:30]
     data = {
         "email": settings.FIRST_SUPERUSER,
         "password": password,

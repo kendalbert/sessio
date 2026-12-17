@@ -26,14 +26,14 @@ test("Inputs are visible, empty and editable", async ({ page }) => {
 test("Log In button is visible", async ({ page }) => {
   await page.goto("/login")
 
-  await expect(page.getByRole("button", { name: "Log In" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible()
 })
 
 test("Forgot Password link is visible", async ({ page }) => {
   await page.goto("/login")
 
   await expect(
-    page.getByRole("link", { name: "Forgot your password?" }),
+    page.getByRole("link", { name: "Mot de passe oublié ?" }),
   ).toBeVisible()
 })
 
@@ -41,22 +41,20 @@ test("Log in with valid email and password ", async ({ page }) => {
   await page.goto("/login")
 
   await fillForm(page, firstSuperuser, firstSuperuserPassword)
-  await page.getByRole("button", { name: "Log In" }).click()
+  await page.getByRole("button", { name: "Se connecter" }).click()
 
-  await page.waitForURL("/")
+  await page.waitForURL("/app")
 
-  await expect(
-    page.getByText("Welcome back, nice to see you again!"),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 })
 
 test("Log in with invalid email", async ({ page }) => {
   await page.goto("/login")
 
   await fillForm(page, "invalidemail", firstSuperuserPassword)
-  await page.getByRole("button", { name: "Log In" }).click()
+  await page.getByRole("button", { name: "Se connecter" }).click()
 
-  await expect(page.getByText("Invalid email address")).toBeVisible()
+  await expect(page.getByText("Adresse e-mail invalide")).toBeVisible()
 })
 
 test("Log in with invalid password", async ({ page }) => {
@@ -64,42 +62,51 @@ test("Log in with invalid password", async ({ page }) => {
 
   await page.goto("/login")
   await fillForm(page, firstSuperuser, password)
-  await page.getByRole("button", { name: "Log In" }).click()
+  await page.getByRole("button", { name: "Se connecter" }).click()
 
-  await expect(page.getByText("Incorrect email or password")).toBeVisible()
+  await expect(
+    page.getByText("Adresse e-mail ou mot de passe incorrect"),
+  ).toBeVisible()
 })
 
 test("Successful log out", async ({ page }) => {
   await page.goto("/login")
 
   await fillForm(page, firstSuperuser, firstSuperuserPassword)
-  await page.getByRole("button", { name: "Log In" }).click()
+  await page.getByRole("button", { name: "Se connecter" }).click()
 
-  await page.waitForURL("/")
+  await page.waitForURL("/app")
 
-  await expect(
-    page.getByText("Welcome back, nice to see you again!"),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 
-  await page.getByTestId("user-menu").click()
-  await page.getByRole("menuitem", { name: "Log out" }).click()
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("button", { name: "Paramètres", exact: true })
+    .click()
+  await page.getByRole("button", { name: "Se déconnecter" }).click()
   await page.waitForURL("/login")
+  expect(
+    await page.evaluate(() => localStorage.getItem("access_token")),
+  ).toBeNull()
+  await page.goto("/app")
+  await expect(page).toHaveURL(/\/login$/)
 })
 
 test("Logged-out user cannot access protected routes", async ({ page }) => {
   await page.goto("/login")
 
   await fillForm(page, firstSuperuser, firstSuperuserPassword)
-  await page.getByRole("button", { name: "Log In" }).click()
+  await page.getByRole("button", { name: "Se connecter" }).click()
 
-  await page.waitForURL("/")
+  await page.waitForURL("/app")
 
-  await expect(
-    page.getByText("Welcome back, nice to see you again!"),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 
-  await page.getByTestId("user-menu").click()
-  await page.getByRole("menuitem", { name: "Log out" }).click()
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("button", { name: "Paramètres", exact: true })
+    .click()
+  await page.getByRole("button", { name: "Se déconnecter" }).click()
   await page.waitForURL("/login")
 
   await page.goto("/settings")
@@ -114,4 +121,21 @@ test("Redirects to /login when token is wrong", async ({ page }) => {
   await page.goto("/settings")
   await page.waitForURL("/login")
   await expect(page).toHaveURL("/login")
+})
+
+test("Welcome is the anonymous entry point", async ({ page }) => {
+  await page.goto("/")
+  await expect(page).toHaveURL(/\/welcome$/)
+  await page.getByRole("link", { name: "Continuer", exact: true }).click()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test("Session survives a reload", async ({ page }) => {
+  await page.goto("/login")
+  await fillForm(page, firstSuperuser, firstSuperuserPassword)
+  await page.getByRole("button", { name: "Se connecter" }).click()
+  await page.waitForURL("/app")
+  await page.reload()
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
+  await expect(page).toHaveURL(/\/app$/)
 })

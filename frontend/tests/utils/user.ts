@@ -12,8 +12,8 @@ export async function signUpNewUser(
   await page.getByTestId("email-input").fill(email)
   await page.getByTestId("password-input").fill(password)
   await page.getByTestId("confirm-password-input").fill(password)
-  await page.getByRole("button", { name: "Sign Up" }).click()
-  await page.goto("/login")
+  await page.getByRole("button", { name: "Créer un compte" }).click()
+  await page.waitForURL("/login")
 }
 
 export async function logInUser(page: Page, email: string, password: string) {
@@ -21,11 +21,9 @@ export async function logInUser(page: Page, email: string, password: string) {
 
   await page.getByTestId("email-input").fill(email)
   await page.getByTestId("password-input").fill(password)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await page.waitForURL("/")
-  await expect(
-    page.getByText("Welcome back, nice to see you again!"),
-  ).toBeVisible()
+  await page.getByRole("button", { name: "Se connecter" }).click()
+  await page.waitForURL("/app")
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
 }
 
 export async function logOutUser(page: Page) {

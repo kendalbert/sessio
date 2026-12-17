@@ -4,7 +4,16 @@ from typing import Any
 from sqlmodel import Session, select
 
 from app.core.security import get_password_hash, verify_password
-from app.models import Item, ItemCreate, User, UserCreate, UserUpdate
+from app.models import (
+    DEFAULT_AVATAR_ID,
+    Item,
+    ItemCreate,
+    Statistics,
+    UnlockedAvatar,
+    User,
+    UserCreate,
+    UserUpdate,
+)
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -12,6 +21,9 @@ def create_user(*, session: Session, user_create: UserCreate) -> User:
         user_create, update={"hashed_password": get_password_hash(user_create.password)}
     )
     session.add(db_obj)
+    session.flush()
+    session.add(Statistics(user_id=db_obj.id))
+    session.add(UnlockedAvatar(user_id=db_obj.id, avatar_id=DEFAULT_AVATAR_ID))
     session.commit()
     session.refresh(db_obj)
     return db_obj

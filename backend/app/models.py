@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import EmailStr
-from sqlalchemy import JSON, event, insert, select, update
+from sqlalchemy import JSON, DateTime, Index, event, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Field, Relationship, SQLModel, col
 
@@ -22,7 +22,7 @@ class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True, max_length=255)
     is_active: bool = True
     is_superuser: bool = False
-    full_name: str | None = Field(default=None, max_length=255)
+    full_name: str | None = Field(default=None, max_length=30)
 
 
 # Properties to receive via API on creation
@@ -33,7 +33,7 @@ class UserCreate(UserBase):
 class UserRegister(SQLModel):
     email: EmailStr = Field(max_length=255)
     password: str = Field(min_length=8, max_length=128)
-    full_name: str | None = Field(default=None, max_length=255)
+    full_name: str | None = Field(default=None, max_length=30)
 
 
 # Properties to receive via API on update, all are optional
@@ -41,12 +41,12 @@ class UserUpdate(SQLModel):
     email: EmailStr | None = Field(default=None, max_length=255)
     is_active: bool | None = None
     is_superuser: bool | None = None
-    full_name: str | None = Field(default=None, max_length=255)
+    full_name: str | None = Field(default=None, max_length=30)
     password: str | None = Field(default=None, min_length=8, max_length=128)
 
 
 class UserUpdateMe(SQLModel):
-    full_name: str | None = Field(default=None, max_length=255)
+    full_name: str | None = Field(default=None, max_length=30)
     email: EmailStr | None = Field(default=None, max_length=255)
 
 
@@ -201,6 +201,12 @@ class Movement(SQLModel, table=True):
     name: str = Field(max_length=30)
     description: str | None = Field(default=None, max_length=200)
 
+    duration_seconds: int = Field(default=30, ge=15, le=120)
+    posture: str | None = Field(default=None, max_length=30)
+    intensity: str | None = Field(default=None, max_length=30)
+    goal: str | None = Field(default=None, max_length=30)
+    is_validated: bool = Field(default=False)
+
     environments: list[MovementEnvironment] = Relationship(
         back_populates="movement", cascade_delete=True
     )
@@ -248,6 +254,11 @@ class Avatar(SQLModel, table=True):
 # Database model for rooms
 class Room(SQLModel, table=True):
     __tablename__ = "room"
+    __table_args__ = (
+        Index(
+            "uq_room_open_code", "code", unique=True, postgresql_where=text("is_open")
+        ),
+    )
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     host_user_id: uuid.UUID = Field(
@@ -257,6 +268,8 @@ class Room(SQLModel, table=True):
     session_duration_min: int = Field(default=0)
     participant_count: int = Field(default=0)
     code: str = Field(default="0000", max_length=4)
+    is_open: bool = Field(default=True)
+    closed_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
 
     host_user: User | None = Relationship(back_populates="hosted_rooms")
     participants: list[RoomParticipant] = Relationship(
@@ -291,13 +304,31 @@ def _get_rooms_counter(connection: Any) -> int:
     return int(connection.execute(query).scalar_one())
 
 
+class RoomCodeExhausted(Exception):
+    pass
+
+
 @event.listens_for(Room, "before_insert")
 def _auto_code(_mapper: Any, connection: Any, target: Room) -> None:
-    next_value = (_get_rooms_counter(connection) + 1) % 10000
-    connection.execute(
-        update(_Counter).where(col(_Counter.name) == "rooms").values(value=next_value)
+    # The counter row serializes all allocations, even across DB sessions.
+    value = _get_rooms_counter(connection)
+    used = set(
+        connection.execute(
+            select(col(Room.code)).where(col(Room.is_open).is_(True))
+        ).scalars()
     )
-    target.code = f"{next_value:04d}"
+    for offset in range(1, 10001):
+        candidate = (value + offset) % 10000
+        code = f"{candidate:04d}"
+        if code not in used:
+            connection.execute(
+                update(_Counter)
+                .where(col(_Counter.name) == "rooms")
+                .values(value=candidate)
+            )
+            target.code = code
+            return
+    raise RoomCodeExhausted("All room codes are in use")
 
 
 # Association table between rooms and users
@@ -330,8 +361,43 @@ class Statistics(SQLModel, table=True):
     created_rooms_count: int = Field(default=0)
     average_break_duration_min: int = Field(default=0)
     physical_activity_hours: int = Field(default=0)
+    total_activity_seconds: int = Field(default=0)
+    total_break_seconds: int = Field(default=0)
+    total_usage_seconds: int = Field(default=0)
+    usage_sessions_count: int = Field(default=0)
+    group_breaks_count: int = Field(default=0)
 
     user: User | None = Relationship(back_populates="statistics")
+
+
+class ActiveBreakHistory(SQLModel, table=True):
+    __tablename__ = "active_break_history"
+
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id", primary_key=True, ondelete="CASCADE"
+    )
+    # Historical ID, intentionally not a FK: deleting a host must not erase
+    # the other participants' personal results.
+    room_id: uuid.UUID = Field(primary_key=True)
+    started_at: datetime = Field(sa_type=DateTime(timezone=True))
+    completed_at: datetime = Field(sa_type=DateTime(timezone=True))
+    duration_seconds: int
+    activity_seconds: int
+    completed_movements: int
+    skipped_movements: int
+    group_seconds: int
+    points_earned: int
+    group_bonus: int
+
+
+class UsageSession(SQLModel, table=True):
+    __tablename__ = "usage_sessions"
+
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id", primary_key=True, ondelete="CASCADE"
+    )
+    session_id: uuid.UUID = Field(primary_key=True)
+    duration_seconds: int = Field(default=0)
 
 
 # ----- ASSOCIATIONS TABLES -----
