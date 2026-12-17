@@ -103,6 +103,8 @@ export function useActiveRoom() {
 
   const create = (nextMode: "solo" | "group") => run(async () => {
     const { data } = await RoomsService.createRoom({ body: { session_duration_min: 3, environment_ids: [] } })
+    void queryClient.invalidateQueries({ queryKey: ["statistics"] })
+    void queryClient.invalidateQueries({ queryKey: ["badges"] })
     setMode(nextMode)
     setRoom(data)
     setSummary(null)

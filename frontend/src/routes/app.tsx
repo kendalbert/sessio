@@ -6,6 +6,8 @@ import type { PageId } from "@/components/navigation/tabs"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 import { HomePage } from "@/pages/HomePage"
 import { ActivePausePage } from "@/pages/ActivePausePage"
+import { StatisticsPage } from "@/pages/StatisticsPage"
+import { useUsageReporting } from "@/hooks/useStatistics"
 import "@/components/navigation/sessio-navigation.css"
 
 export const Route = createFileRoute("/app")({
@@ -33,6 +35,7 @@ function PendingPage({ title }: { title: string }) {
 function SessioApp() {
   const [activePage, setActivePage] = useState<PageId>("home")
   const { user, logout } = useAuth()
+  useUsageReporting(user?.id)
   const firstName =
     user?.full_name?.trim().split(/\s+/)[0] || user?.email?.split("@")[0] || ""
 
@@ -47,7 +50,7 @@ function SessioApp() {
       <PageViewport
         activePage={activePage}
         pages={{
-          statistics: <PendingPage title="Statistiques" />,
+          statistics: <StatisticsPage key={user?.id ?? "pending"} userId={user?.id} />,
           avatar: <PendingPage title="Avatar" />,
           home: (
             <HomePage

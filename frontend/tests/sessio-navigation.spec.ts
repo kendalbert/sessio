@@ -6,6 +6,8 @@ test("Sessio changes tabs without changing URL or making API requests", async ({
   await page.goto("/app")
   // Wait for the real authenticated profile before measuring navigation.
   await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
+  // Statistics and badges now preload once, independently of tab selection.
+  await expect(page.getByTestId("sessio-statistics")).toHaveAttribute("data-ready", "true")
   const apiRequests: string[] = []
   page.on("request", (request) => {
     if (new URL(request.url()).pathname.startsWith("/api/v1/")) {
