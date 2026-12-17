@@ -294,9 +294,7 @@ export type Movement = {
     /**
      * Animation
      */
-    animation?: {
-        [key: string]: unknown;
-    };
+    animation?: string;
     /**
      * Name
      */
@@ -321,10 +319,6 @@ export type Movement = {
      * Goal
      */
     goal?: string | null;
-    /**
-     * Is Validated
-     */
-    is_validated?: boolean;
 };
 
 /**

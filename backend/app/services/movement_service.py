@@ -5,7 +5,6 @@ import uuid
 from fastapi import HTTPException
 from sqlmodel import Session, col, select
 
-from app.core.config import settings
 from app.models import Environment, Movement, MovementEnvironment, UserDisability
 
 
@@ -37,8 +36,6 @@ def compatible_movements(
         tags.setdefault(link.movement_id, set()).add(link.environment_id)
     result = []
     for movement in session.exec(select(Movement).order_by(col(Movement.id))).all():
-        if not movement.is_validated and settings.FASTAPI_ENV != "development":
-            continue
         if not 15 <= movement.duration_seconds <= 120:
             continue
         if any(

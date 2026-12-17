@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import EmailStr
-from sqlalchemy import Text, event, insert, select, update
+from sqlalchemy import DateTime, Index, Text, event, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Field, Relationship, SQLModel, col
 
@@ -205,7 +205,6 @@ class Movement(SQLModel, table=True):
     posture: str | None = Field(default=None, max_length=30)
     intensity: str | None = Field(default=None, max_length=30)
     goal: str | None = Field(default=None, max_length=30)
-    is_validated: bool = Field(default=False)
 
     environments: list[MovementEnvironment] = Relationship(
         back_populates="movement", cascade_delete=True

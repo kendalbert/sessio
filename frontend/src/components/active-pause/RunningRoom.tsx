@@ -64,12 +64,6 @@ export function RunningRoom({
               {roomError(error)}
             </p>
           )}
-          {movement && !movement.is_validated && (
-            <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
-              Mouvement de test non validé. Ne pas utiliser comme consigne
-              d’exercice.
-            </p>
-          )}
           <p className="text-xs text-[#52525b]">
             Animation et détection de mouvement à intégrer. Le serveur pilote la
             progression.

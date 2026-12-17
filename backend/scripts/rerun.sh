@@ -2,6 +2,7 @@
 set -e
 set -x
 
+docker compose down -v
 docker compose up -d --wait db mailpit
 docker compose build backend
 docker compose run --rm backend bash scripts/prestart.sh
