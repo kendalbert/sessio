@@ -63,7 +63,7 @@ def upgrade():
         sa.Column('email', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=False),
         sa.Column('is_active', sa.Boolean(), nullable=False),
         sa.Column('is_superuser', sa.Boolean(), nullable=False),
-        sa.Column('full_name', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=True),
+        sa.Column('full_name', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True),
         sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column('hashed_password', sqlmodel.sql.sqltypes.AutoString(length=200), nullable=False),
         sa.Column('current_avatar_id', postgresql.UUID(as_uuid=True), nullable=False),
