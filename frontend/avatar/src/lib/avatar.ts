@@ -1,7 +1,12 @@
-import { Vec2 } from "./Vec2.js"
 import { RAD } from "./constants.js"
-import { PART_FIELDS, eachPart, isPart, registerLimbBaseLengths } from "./parts.js"
+import {
+  eachPart,
+  isPart,
+  PART_FIELDS,
+  registerLimbBaseLengths,
+} from "./parts.js"
 import type { Avatar, BodyPart } from "./types.js"
+import { Vec2 } from "./Vec2.js"
 
 /**
  * Creates a fresh spriteless reference avatar in the default T-pose.
@@ -21,7 +26,7 @@ export function templateAvatar(): Avatar {
     rot,
     z_index: 1,
     h_flip: false,
-    anchors: [new Vec2(0, 18)]
+    anchors: [new Vec2(0, 18)],
   })
 
   const wideLimb = (pos: Vec2, rot = 0): BodyPart => ({
@@ -31,7 +36,7 @@ export function templateAvatar(): Avatar {
     rot,
     z_index: 1,
     h_flip: false,
-    anchors: [new Vec2(0, 15)]
+    anchors: [new Vec2(0, 15)],
   })
 
   const torso: TorsoPart = {
@@ -42,11 +47,11 @@ export function templateAvatar(): Avatar {
     z_index: 3,
     h_flip: false,
     anchors: [
-      new Vec2(0, -14),   // head
+      new Vec2(0, -14), // head
       new Vec2(-12, -12), // arm_l
-      new Vec2(12, -12),  // arm_r
-      new Vec2(0, 4)      // pelvis
-    ]
+      new Vec2(12, -12), // arm_r
+      new Vec2(0, 4), // pelvis
+    ],
   }
 
   torso.head = {
@@ -63,8 +68,8 @@ export function templateAvatar(): Avatar {
       pos: new Vec2(0, -20),
       rot: 0,
       z_index: 5,
-      h_flip: false
-    }
+      h_flip: false,
+    },
   }
 
   torso.arm_l = {
@@ -75,8 +80,8 @@ export function templateAvatar(): Avatar {
       pos: new Vec2(0, 18),
       rot: 0,
       z_index: 2,
-      h_flip: false
-    }
+      h_flip: false,
+    },
   }
 
   torso.arm_r = {
@@ -87,8 +92,8 @@ export function templateAvatar(): Avatar {
       pos: new Vec2(0, 18),
       rot: 0,
       z_index: 2,
-      h_flip: true
-    }
+      h_flip: true,
+    },
   }
 
   torso.pelvis = {
@@ -100,7 +105,7 @@ export function templateAvatar(): Avatar {
     h_flip: false,
     anchors: [
       new Vec2(-6, 7), // leg_l1
-      new Vec2(6, 7)   // leg_r1
+      new Vec2(6, 7), // leg_r1
     ],
     leg_l1: {
       ...limb(new Vec2(-6, 7)),
@@ -112,9 +117,9 @@ export function templateAvatar(): Avatar {
           pos: new Vec2(0, 15),
           rot: 0,
           z_index: 2,
-          h_flip: false
-        }
-      }
+          h_flip: false,
+        },
+      },
     },
     leg_r1: {
       ...limb(new Vec2(6, 7)),
@@ -126,10 +131,10 @@ export function templateAvatar(): Avatar {
           pos: new Vec2(0, 15),
           rot: 0,
           z_index: 2,
-          h_flip: true
-        }
-      }
-    }
+          h_flip: true,
+        },
+      },
+    },
   }
 
   const origin: OriginPart = {
@@ -139,7 +144,7 @@ export function templateAvatar(): Avatar {
     rot: 0,
     z_index: 0,
     h_flip: false,
-    anchors: [new Vec2(0, -50)]
+    anchors: [new Vec2(0, -50)],
   }
   origin.torso = torso
 
@@ -155,14 +160,17 @@ export function templateAvatar(): Avatar {
  */
 export function loadAvatar(source: string | HTMLImageElement): Avatar {
   const avatar = templateAvatar()
-  const image = typeof source === "string" ? (() => {
-    const img = new Image()
-    img.src = source
-    return img
-  })() : source
+  const image =
+    typeof source === "string"
+      ? (() => {
+          const img = new Image()
+          img.src = source
+          return img
+        })()
+      : source
   const shadow = new Image()
   shadow.src = "./avatar-shadow.png"
-  eachPart(avatar.origin, part => {
+  eachPart(avatar.origin, (part) => {
     if (!part.sprite) return
     part.sprite.image = part === avatar.origin ? shadow : image
   })
@@ -185,10 +193,13 @@ function copyPose(target: BodyPart, source: BodyPart): void {
       x: source.sprite.x,
       y: source.sprite.y,
       w: source.sprite.w,
-      h: source.sprite.h
+      h: source.sprite.h,
     }
   }
-  if (source.anchors) target.anchors = source.anchors.map(anchor => new Vec2(anchor.x, anchor.y))
+  if (source.anchors)
+    target.anchors = source.anchors.map(
+      (anchor) => new Vec2(anchor.x, anchor.y),
+    )
 
   for (const [key, child] of Object.entries(source)) {
     if (PART_FIELDS.has(key) || !isPart(child)) continue

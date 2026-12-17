@@ -24,12 +24,12 @@ export const DEFAULT_FRAME_DELAY = 0.4
  * Access as `defaults.PIX`, `defaults.BACKGROUND`, etc.
  */
 export const DEFAULTS: Readonly<{
-  PIX: number,
-  RAD: number,
-  FACE_SIDE_OFFSET: number,
-  SPRITE_GRID: number,
-  BACKGROUND: string,
-  HIT_RADIUS: number,
+  PIX: number
+  RAD: number
+  FACE_SIDE_OFFSET: number
+  SPRITE_GRID: number
+  BACKGROUND: string
+  HIT_RADIUS: number
   FRAME_DELAY: number
 }> = Object.freeze({
   PIX,
@@ -38,5 +38,5 @@ export const DEFAULTS: Readonly<{
   SPRITE_GRID,
   BACKGROUND: DEFAULT_BACKGROUND,
   HIT_RADIUS: DEFAULT_HIT_RADIUS,
-  FRAME_DELAY: DEFAULT_FRAME_DELAY
+  FRAME_DELAY: DEFAULT_FRAME_DELAY,
 })

@@ -1,14 +1,22 @@
-import { Vec2 } from "./Vec2.js"
 import type { Avatar, BodyPart } from "./types.js"
+import { Vec2 } from "./Vec2.js"
 
 /** Reserved BodyPart field names; any other BodyPart-valued property is a child part. */
 export const PART_FIELDS = new Set([
-  "sprite", "origin", "pos", "rot", "z_index", "h_flip", "anchors"
+  "sprite",
+  "origin",
+  "pos",
+  "rot",
+  "z_index",
+  "h_flip",
+  "anchors",
 ])
 
 /** Returns true when `value` looks like a BodyPart (has `pos` and `rot` properties). */
 export function isPart(value: unknown): value is BodyPart {
-  return !!value && typeof value === "object" && "pos" in value && "rot" in value
+  return (
+    !!value && typeof value === "object" && "pos" in value && "rot" in value
+  )
 }
 
 /** Returns the part's local position, defaulting to `(0, 0)`. */
@@ -19,7 +27,8 @@ export const rotOf = (part: BodyPart): number => part.rot ?? 0
 
 /** Rotates vector `v` around the origin by `angle` radians. */
 export function rotate(v: Vec2, angle: number): Vec2 {
-  const c = Math.cos(angle), s = Math.sin(angle)
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
   return new Vec2(v.x * c - v.y * s, v.x * s + v.y * c)
 }
 
@@ -60,7 +69,7 @@ export function partName(avatar: Avatar, target: BodyPart): string {
     }
     return null
   }
-  return avatar.origin ? findName(avatar.origin) ?? "?" : "?"
+  return avatar.origin ? (findName(avatar.origin) ?? "?") : "?"
 }
 
 /** Returns a pre-order array of every body part in the avatar tree. */
@@ -76,7 +85,10 @@ export function avatarParts(avatar: Avatar): BodyPart[] {
 }
 
 /** Calls `fn` for `part` and every descendant, depth-first. */
-export function eachPart(part: BodyPart | undefined, fn: (part: BodyPart) => void): void {
+export function eachPart(
+  part: BodyPart | undefined,
+  fn: (part: BodyPart) => void,
+): void {
   if (!part) return
   fn(part)
   for (const child of childrenOf(part)) eachPart(child, fn)
@@ -87,15 +99,18 @@ export function eachPart(part: BodyPart | undefined, fn: (part: BodyPart) => voi
  * 20x40 sprite rect (narrow or wide limb artwork).
  */
 export function isLimb(part: BodyPart): boolean {
-  return part.anchors?.length === 1 && part.sprite?.w === 20 && part.sprite?.h === 40
+  return (
+    part.anchors?.length === 1 && part.sprite?.w === 20 && part.sprite?.h === 40
+  )
 }
 
 const baseLengths = new WeakMap<BodyPart, number>()
 
 /** Records each limb's template origin-to-anchor length once (used to clamp stretch). */
 export function registerLimbBaseLengths(part: BodyPart | undefined): void {
-  eachPart(part, p => {
-    if (isLimb(p) && !baseLengths.has(p)) baseLengths.set(p, p.anchors![0].length())
+  eachPart(part, (p) => {
+    if (isLimb(p) && !baseLengths.has(p))
+      baseLengths.set(p, p.anchors![0].length())
   })
 }
 
@@ -118,7 +133,11 @@ const worldPositions = new WeakMap<BodyPart, Vec2>()
 const worldRotations = new WeakMap<BodyPart, number>()
 
 /** Recomputes cached world position/rotation for a part subtree from local transforms. */
-export function updateWorlds(part: BodyPart, parentPos?: Vec2, parentRot = 0): void {
+export function updateWorlds(
+  part: BodyPart,
+  parentPos?: Vec2,
+  parentRot = 0,
+): void {
   const pos = parentPos
     ? parentPos.plus(rotate(posOf(part), parentRot))
     : posOf(part).copy()

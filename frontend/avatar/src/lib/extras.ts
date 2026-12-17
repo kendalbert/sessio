@@ -3,13 +3,23 @@
  * Not part of the minimal rendering API; import from this module when editing
  * poses, hit-testing parts, or inspecting rig internals.
  */
-import { Vec2 } from "./Vec2.js"
+
+import { editAvatar, templateAvatar } from "./avatar.js"
 import {
-  rotate, childrenOf, parentOf, partName, avatarParts, isLimb, limbBaseLength,
-  refreshAvatar, worldPos, worldRot, anchorWorld
+  anchorWorld,
+  avatarParts,
+  childrenOf,
+  isLimb,
+  limbBaseLength,
+  parentOf,
+  partName,
+  refreshAvatar,
+  rotate,
+  worldPos,
+  worldRot,
 } from "./parts.js"
-import { templateAvatar, editAvatar } from "./avatar.js"
 import { drawAvatar, spriteAlphaAt } from "./render.js"
+import { Vec2 } from "./Vec2.js"
 
 export type { DrawOptions } from "./render.js"
 
@@ -31,7 +41,7 @@ export const parts = {
   /** Registered template length of a limb (origin to anchor) for stretch clamping. */
   limbBaseLength,
   /** Runs syncAnchors + updateWorlds on the avatar root; call before world/alpha queries. */
-  refreshAvatar
+  refreshAvatar,
 }
 
 /** Cached world-space transform and anchor helpers. */
@@ -43,7 +53,7 @@ export const world = {
   /** Cached world rotation of a part (valid after refreshAvatar). */
   worldRot,
   /** World-space position of a part anchor by index (valid after refreshAvatar). */
-  anchorWorld
+  anchorWorld,
 }
 
 /** Pose/template utilities. */
@@ -51,7 +61,7 @@ export const poses = {
   /** Creates a fresh spriteless T-pose avatar with default geometry and anchors. */
   templateAvatar,
   /** Copies a frame's relative transforms/anchors/sprite rects into an existing avatar, preserving its image. */
-  editAvatar
+  editAvatar,
 }
 
 /** Low-level rendering and sprite-hit helpers for custom/editor views. */
@@ -59,5 +69,5 @@ export const render = {
   /** Draws an avatar directly to a 2D canvas context with explicit draw options. */
   drawAvatar,
   /** True when a model-space point hits an opaque pixel of a part's sprite (call refreshAvatar first). */
-  spriteAlphaAt
+  spriteAlphaAt,
 }

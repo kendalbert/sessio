@@ -1,7 +1,7 @@
-import { Vec2 } from "./Vec2.js"
-import { PART_FIELDS, isPart, posOf, rotOf } from "./parts.js"
 import { templateAvatar } from "./avatar.js"
+import { isPart, PART_FIELDS, posOf, rotOf } from "./parts.js"
 import type { Avatar, BodyPart } from "./types.js"
+import { Vec2 } from "./Vec2.js"
 
 /** Formats a number rounded to 4 decimals, stripping a leading zero before the decimal point. */
 function formatNumber(value: number): string {
@@ -9,7 +9,7 @@ function formatNumber(value: number): string {
   if (Object.is(rounded, -0)) rounded = 0
   let text = String(rounded)
   if (text.startsWith("0.")) text = text.slice(1)
-  else if (text.startsWith("-0.")) text = "-" + text.slice(2)
+  else if (text.startsWith("-0.")) text = `-${text.slice(2)}`
   return text
 }
 
@@ -22,7 +22,7 @@ function encodePart(
   key: string,
   parentIndex: number | null,
   isRoot: boolean,
-  out: string[]
+  out: string[],
 ): void {
   const index = out.length
   const sp = part.sprite ?? { x: 0, y: 0, w: 0, h: 0 }
@@ -32,13 +32,18 @@ function encodePart(
   const values = [
     key,
     parentIndex === null ? "" : String(parentIndex),
-    formatNumber(sp.x), formatNumber(sp.y), formatNumber(sp.w), formatNumber(sp.h),
-    formatNumber(origin.x), formatNumber(origin.y),
-    formatNumber(pos.x), formatNumber(pos.y),
+    formatNumber(sp.x),
+    formatNumber(sp.y),
+    formatNumber(sp.w),
+    formatNumber(sp.h),
+    formatNumber(origin.x),
+    formatNumber(origin.y),
+    formatNumber(pos.x),
+    formatNumber(pos.y),
     formatNumber(rotOf(part)),
     formatNumber(part.z_index),
     part.h_flip ? "1" : "0",
-    String(anchors.length)
+    String(anchors.length),
   ]
   for (const anchor of anchors) {
     values.push(formatNumber(anchor.x), formatNumber(anchor.y))
@@ -53,14 +58,21 @@ function encodePart(
 }
 
 /** Parses one compact part token into its key, parent index and BodyPart data. */
-function decodePart(text: string): { key: string, parentIndex: number | null, part: BodyPart } {
+function decodePart(text: string): {
+  key: string
+  parentIndex: number | null
+  part: BodyPart
+} {
   const fields = text.split(",")
   if (fields.length < 14) throw new Error("Invalid avatar part")
   const key = fields[0]
   const parentIndex = fields[1] === "" ? null : Number(fields[1])
   let i = 2
   const sprite = {
-    x: Number(fields[i++]), y: Number(fields[i++]), w: Number(fields[i++]), h: Number(fields[i++])
+    x: Number(fields[i++]),
+    y: Number(fields[i++]),
+    w: Number(fields[i++]),
+    h: Number(fields[i++]),
   }
   const origin = new Vec2(Number(fields[i++]), Number(fields[i++]))
   const pos = new Vec2(Number(fields[i++]), Number(fields[i++]))
@@ -75,7 +87,7 @@ function decodePart(text: string): { key: string, parentIndex: number | null, pa
   return {
     key,
     parentIndex,
-    part: { sprite, origin, pos, rot, z_index, h_flip, anchors }
+    part: { sprite, origin, pos, rot, z_index, h_flip, anchors },
   }
 }
 
@@ -133,7 +145,7 @@ function decodeFrame(text: string): Avatar {
 export function decodeFrames(text: string): Avatar[] {
   return text
     .split(/\r?\n/)
-    .map(line => line.trim())
+    .map((line) => line.trim())
     .filter(Boolean)
     .map(decodeFrame)
 }

@@ -1,26 +1,26 @@
-import { DEFAULT_FRAME_DELAY, PIX } from "./constants.js"
 import { editAvatar } from "./avatar.js"
+import { DEFAULT_FRAME_DELAY, PIX } from "./constants.js"
 import { drawAvatar } from "./render.js"
 import type { Avatar } from "./types.js"
 
 /** Options for `AvatarPlayer.play()`. */
 export type PlayOptions = {
   /** Seconds between frames (default `DEFAULT_FRAME_DELAY` = 0.1). */
-  delay?: number,
+  delay?: number
   /** Whether to repeat from frame 0 after the last frame (default true). */
-  loop?: boolean,
+  loop?: boolean
   /** Optional callback invoked after each applied/drawn frame. */
-  onFrame?: () => void,
+  onFrame?: () => void
   /** Target canvas 2D context; overrides the constructor context when provided. */
-  ctx?: CanvasRenderingContext2D,
+  ctx?: CanvasRenderingContext2D
   /** Absolute canvas X of the avatar origin; defaults to `origin.pos.x * PIX`. */
-  x?: number,
+  x?: number
   /** Absolute canvas Y of the avatar origin; defaults to `origin.pos.y * PIX`. */
-  y?: number,
+  y?: number
   /** Canvas pixels per sheet pixel for character proportions (default `PIX` = 4). */
-  scale?: number,
+  scale?: number
   /** Absolute render layer used to order multiple players sharing a canvas. */
-  z_index?: number,
+  z_index?: number
   /** Optional canvas-wide background fill color for scene redraws. */
   background?: string
 }
@@ -135,17 +135,19 @@ export class AvatarPlayer {
   private static renderScene(canvas: HTMLCanvasElement): void {
     const scene = AvatarPlayer.scenes.get(canvas)
     if (!scene) return
-    const players = [...scene].filter(player => player.ctx?.canvas === canvas)
+    const players = [...scene].filter((player) => player.ctx?.canvas === canvas)
     if (!players.length) return
     players.sort((a, b) => a.zIndex - b.zIndex)
-    const background = players.find(player => player.background !== undefined)?.background
+    const background = players.find(
+      (player) => player.background !== undefined,
+    )?.background
     for (let i = 0; i < players.length; i++) {
       const player = players[i]
       drawAvatar(player.ctx!, player.avatar, {
         scale: player.scale,
         x: player.x,
         y: player.y,
-        background: i === 0 ? background : undefined
+        background: i === 0 ? background : undefined,
       })
     }
   }
@@ -176,9 +178,10 @@ export class AvatarPlayer {
       if (time < player.nextFrameAt) continue
 
       // Skip missed frames after tab suspension instead of catching up rapidly.
-      const steps = player.delayMs > 0
-        ? 1 + Math.floor((time - player.nextFrameAt) / player.delayMs)
-        : 1
+      const steps =
+        player.delayMs > 0
+          ? 1 + Math.floor((time - player.nextFrameAt) / player.delayMs)
+          : 1
       let finished = false
       if (player.loop) {
         player.index = (player.index + steps) % player.frames.length

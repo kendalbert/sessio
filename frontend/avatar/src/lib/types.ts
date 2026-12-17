@@ -1,11 +1,11 @@
-import { Vec2 } from "./Vec2.js"
+import type { Vec2 } from "./Vec2.js"
 
 /** Rectangular crop on the avatar spritesheet, in sheet pixels, with optional texture image. */
 export type Sprite = {
-  image?: HTMLImageElement,
-  x: number,
-  y: number,
-  w: number,
+  image?: HTMLImageElement
+  x: number
+  y: number
+  w: number
   h: number
 }
 
@@ -17,13 +17,13 @@ export type Sprite = {
  * part's origin.
  */
 export type BodyPart = {
-  sprite?: Sprite,
-  origin?: Vec2,
-  pos?: Vec2,
-  rot?: number,
-  z_index: number,
-  h_flip: boolean,
-  anchors?: Vec2[],
+  sprite?: Sprite
+  origin?: Vec2
+  pos?: Vec2
+  rot?: number
+  z_index: number
+  h_flip: boolean
+  anchors?: Vec2[]
 }
 
 /**
@@ -34,27 +34,27 @@ export type Avatar = {
   origin?: BodyPart & {
     torso?: BodyPart & {
       head?: BodyPart & {
-        face?: BodyPart,
-      },
+        face?: BodyPart
+      }
 
       arm_l?: BodyPart & {
-        hand_l?: BodyPart,
-      },
+        hand_l?: BodyPart
+      }
       arm_r?: BodyPart & {
-        hand_r?: BodyPart,
-      },
+        hand_r?: BodyPart
+      }
 
       pelvis?: BodyPart & {
         leg_l1?: BodyPart & {
           leg_l2?: BodyPart & {
-            foot_l?: BodyPart,
-          },
-        },
+            foot_l?: BodyPart
+          }
+        }
         leg_r1?: BodyPart & {
           leg_l2?: BodyPart & {
-            foot_r?: BodyPart,
-          },
-        },
+            foot_r?: BodyPart
+          }
+        }
       }
     }
   }

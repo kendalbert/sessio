@@ -25,12 +25,12 @@ Import from `./lib/index.js` for normal display/animation use, and optionally fr
 
 `index.js` is intentionally small and centered on `AvatarPlayer.play`. It exports:
 
-| Export | Kind | Purpose |
-| --- | --- | --- |
-| `loadAvatar(source)` | function | Create an avatar with the default T-pose and attach a skin image (URL or loaded `HTMLImageElement`). |
-| `AvatarPlayer` | class | Apply a frame or play frame lists, and draw the avatar with position/scale/layer options. |
-| `frames` | object | `encodeFrames` and `decodeFrames` for the newline-delimited compact frame format. |
-| `defaults` | object | Default constants (`PIX`, `RAD`, `FACE_SIDE_OFFSET`, `SPRITE_GRID`, `BACKGROUND`, `HIT_RADIUS`, `FRAME_DELAY`). |
+| Export               | Kind     | Purpose                                                                                                         |
+| -------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `loadAvatar(source)` | function | Create an avatar with the default T-pose and attach a skin image (URL or loaded `HTMLImageElement`).            |
+| `AvatarPlayer`       | class    | Apply a frame or play frame lists, and draw the avatar with position/scale/layer options.                       |
+| `frames`             | object   | `encodeFrames` and `decodeFrames` for the newline-delimited compact frame format.                               |
+| `defaults`           | object   | Default constants (`PIX`, `RAD`, `FACE_SIDE_OFFSET`, `SPRITE_GRID`, `BACKGROUND`, `HIT_RADIUS`, `FRAME_DELAY`). |
 
 Types: `Avatar`, `BodyPart`, `Sprite`, `PlayOptions`.
 
@@ -81,12 +81,14 @@ await image.decode()
 const avatar = loadAvatar(image)
 const player = new AvatarPlayer(avatar, ctx)
 
-const [frame] = frames.decodeFrames(await (await fetch("./one-frame.txt")).text())
+const [frame] = frames.decodeFrames(
+  await (await fetch("./one-frame.txt")).text(),
+)
 player.play([frame], {
   scale: defaults.PIX,
   x: 0,
   y: 0,
-  background: defaults.BACKGROUND // omit for transparent/overlay drawing
+  background: defaults.BACKGROUND, // omit for transparent/overlay drawing
 })
 ```
 
@@ -103,34 +105,36 @@ const player = new AvatarPlayer(avatar, ctx)
 player.play([frame])
 
 // Animation: frame 0 is drawn immediately, then next frames after delay seconds.
-const animation = frames.decodeFrames(await (await fetch("./walk.frames")).text())
+const animation = frames.decodeFrames(
+  await (await fetch("./walk.frames")).text(),
+)
 player.play(animation, {
-  delay: 0.1,              // seconds between frames (default defaults.FRAME_DELAY)
-  loop: true,              // default true; false stops on the last frame
+  delay: 0.1, // seconds between frames (default defaults.FRAME_DELAY)
+  loop: true, // default true; false stops on the last frame
   x: 0,
   y: 0,
   scale: defaults.PIX,
-  z_index: 0,              // absolute render layer when sharing a canvas
+  z_index: 0, // absolute render layer when sharing a canvas
   background: defaults.BACKGROUND,
-  onFrame: () => {}        // optional hook after each applied/drawn frame
+  onFrame: () => {}, // optional hook after each applied/drawn frame
 })
 
-player.stop()              // cancel timer, leave current pose shown
+player.stop() // cancel timer, leave current pose shown
 console.log(player.playing) // true while a timed animation is running
 ```
 
 ### `PlayOptions`
 
-| Option | Type | Description |
-| --- | --- | --- |
-| `delay` | `number` | Seconds between animation frames; default `defaults.FRAME_DELAY` (`0.1`). |
-| `loop` | `boolean` | Repeat from frame 0 after the last frame; default `true`. |
-| `ctx` | `CanvasRenderingContext2D` | Optional target context override; constructor context is used otherwise. |
-| `x`, `y` | `number` | Absolute canvas-pixel position of the avatar origin (shadow/ground root). If omitted, it stays at `origin.pos * PIX`; scaling does not move it. |
-| `scale` | `number` | Canvas pixels per sheet pixel for character proportions around the avatar origin; default `defaults.PIX`. |
-| `z_index` | `number` | Absolute layer for ordering multiple players sharing one canvas (higher draws later/on top). |
-| `background` | `string` | Optional canvas-wide background fill color for scene redraws. Set on one player per canvas. |
-| `onFrame` | `() => void` | Callback invoked after each applied/drawn frame. |
+| Option       | Type                       | Description                                                                                                                                     |
+| ------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `delay`      | `number`                   | Seconds between animation frames; default `defaults.FRAME_DELAY` (`0.1`).                                                                       |
+| `loop`       | `boolean`                  | Repeat from frame 0 after the last frame; default `true`.                                                                                       |
+| `ctx`        | `CanvasRenderingContext2D` | Optional target context override; constructor context is used otherwise.                                                                        |
+| `x`, `y`     | `number`                   | Absolute canvas-pixel position of the avatar origin (shadow/ground root). If omitted, it stays at `origin.pos * PIX`; scaling does not move it. |
+| `scale`      | `number`                   | Canvas pixels per sheet pixel for character proportions around the avatar origin; default `defaults.PIX`.                                       |
+| `z_index`    | `number`                   | Absolute layer for ordering multiple players sharing one canvas (higher draws later/on top).                                                    |
+| `background` | `string`                   | Optional canvas-wide background fill color for scene redraws. Set on one player per canvas.                                                     |
+| `onFrame`    | `() => void`               | Callback invoked after each applied/drawn frame.                                                                                                |
 
 Render options (`x`, `y`, `scale`, `z_index`, `background`) persist on the player across subsequent frames and `play()` calls unless overridden. `x`/`y` are absolute canvas pixels; increasing `scale` grows the character around the avatar origin without moving the origin itself. Passing `ctx` to the constructor or to `play()` makes the player draw automatically; without a context it only applies frames and calls `onFrame`.
 
@@ -159,13 +163,13 @@ playerA.play([frameA], {
   x: 120, // avatar origin in canvas pixels (unaffected by scale)
   y: 180,
   z_index: 1,
-  background: "#223344"
+  background: "#223344",
 })
 playerB.play([frameB], {
   scale: 2,
   x: 320, // avatar origin stays here even though scale differs
   y: 180,
-  z_index: 2
+  z_index: 2,
 })
 ```
 
@@ -181,11 +185,11 @@ Notes:
 ```ts
 import { frames } from "./lib/index.js"
 
-const oneLine = frames.encodeFrames([avatar])             // single avatar -> one compact line
-const manyLines = frames.encodeFrames([frameA, frameB])   // newline-delimited frames
+const oneLine = frames.encodeFrames([avatar]) // single avatar -> one compact line
+const manyLines = frames.encodeFrames([frameA, frameB]) // newline-delimited frames
 
-const [frame] = frames.decodeFrames(oneLine)              // single-frame array -> first frame
-const list = frames.decodeFrames(manyLines)               // ignores blank lines
+const [frame] = frames.decodeFrames(oneLine) // single-frame array -> first frame
+const list = frames.decodeFrames(manyLines) // ignores blank lines
 ```
 
 The compact format:
@@ -200,13 +204,13 @@ Malformed input throws an `Error`. There is no legacy JSON fallback.
 ## Defaults
 
 ```ts
-defaults.PIX              // 4   canvas pixels per sheet pixel
-defaults.RAD              // π/180 (degrees -> radians)
+defaults.PIX // 4   canvas pixels per sheet pixel
+defaults.RAD // π/180 (degrees -> radians)
 defaults.FACE_SIDE_OFFSET // 8   face horizontal offset in sheet pixels for side view
-defaults.SPRITE_GRID      // 20  sheet-rect grid step
-defaults.BACKGROUND       // "#33465a"
-defaults.HIT_RADIUS       // 6   editor hit radius in sheet pixels
-defaults.FRAME_DELAY      // 0.1 seconds between animation frames
+defaults.SPRITE_GRID // 20  sheet-rect grid step
+defaults.BACKGROUND // "#33465a"
+defaults.HIT_RADIUS // 6   editor hit radius in sheet pixels
+defaults.FRAME_DELAY // 0.1 seconds between animation frames
 ```
 
 ---
@@ -229,40 +233,40 @@ import * as extras from "./lib/extras.js"
 
 ## `extras.parts`
 
-| Member | Signature | Description |
-| --- | --- | --- |
-| `childrenOf(part)` | `BodyPart[]` | Direct child body parts in insertion order (matching `part.anchors` order). |
-| `parentOf(avatar, target)` | `BodyPart \| null` | Finds the parent of `target` in the avatar tree, or `null` for root. |
-| `partName(avatar, target)` | `string` | Returns the property key of `target` (`"origin"`, `"torso"`, `"head"`, `"arm_l"`, or a custom prop key). |
-| `avatarParts(avatar)` | `BodyPart[]` | Pre-order list of all parts in the avatar tree. |
-| `isLimb(part)` | `boolean` | True for stretchable limb sprites: `anchors.length === 1` and sprite `w === 20 && h === 40`. |
-| `limbBaseLength(part)` | `number` | Template pivot length (origin to single anchor) captured for limbs; stretch is clamped to `[0, 1]` of this. |
-| `refreshAvatar(avatar)` | `void` | Syncs parent anchors into child positions and recomputes cached world transforms. Call before world/alpha queries after editing. |
+| Member                     | Signature          | Description                                                                                                                      |
+| -------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `childrenOf(part)`         | `BodyPart[]`       | Direct child body parts in insertion order (matching `part.anchors` order).                                                      |
+| `parentOf(avatar, target)` | `BodyPart \| null` | Finds the parent of `target` in the avatar tree, or `null` for root.                                                             |
+| `partName(avatar, target)` | `string`           | Returns the property key of `target` (`"origin"`, `"torso"`, `"head"`, `"arm_l"`, or a custom prop key).                         |
+| `avatarParts(avatar)`      | `BodyPart[]`       | Pre-order list of all parts in the avatar tree.                                                                                  |
+| `isLimb(part)`             | `boolean`          | True for stretchable limb sprites: `anchors.length === 1` and sprite `w === 20 && h === 40`.                                     |
+| `limbBaseLength(part)`     | `number`           | Template pivot length (origin to single anchor) captured for limbs; stretch is clamped to `[0, 1]` of this.                      |
+| `refreshAvatar(avatar)`    | `void`             | Syncs parent anchors into child positions and recomputes cached world transforms. Call before world/alpha queries after editing. |
 
 ## `extras.world`
 
-| Member | Signature | Description |
-| --- | --- | --- |
-| `rotate(v, angle)` | `Vec2` | Rotates a vector by `angle` radians. |
-| `worldPos(part)` | `Vec2` | Cached world position; valid only after `refreshAvatar` (falls back to local pos). |
-| `worldRot(part)` | `number` | Cached world rotation; valid only after `refreshAvatar` (falls back to local rot). |
-| `anchorWorld(part, index)` | `Vec2` | World space position of `part.anchors[index]` using cached transforms. |
+| Member                     | Signature | Description                                                                        |
+| -------------------------- | --------- | ---------------------------------------------------------------------------------- |
+| `rotate(v, angle)`         | `Vec2`    | Rotates a vector by `angle` radians.                                               |
+| `worldPos(part)`           | `Vec2`    | Cached world position; valid only after `refreshAvatar` (falls back to local pos). |
+| `worldRot(part)`           | `number`  | Cached world rotation; valid only after `refreshAvatar` (falls back to local rot). |
+| `anchorWorld(part, index)` | `Vec2`    | World space position of `part.anchors[index]` using cached transforms.             |
 
 **Important:** edit `pos`/`rot`/`anchors`, then call `extras.parts.refreshAvatar(avatar)` before calling `worldPos`, `worldRot`, `anchorWorld`, or `spriteAlphaAt`.
 
 ## `extras.poses`
 
-| Member | Signature | Description |
-| --- | --- | --- |
-| `templateAvatar()` | `Avatar` | Fresh spriteless T-pose avatar rooted at the shadow `origin` part, with all default sprite rects, pivots, anchors, z-indices, flips, and limb base lengths. |
-| `editAvatar(avatar, frame)` | `void` | Copies a frame's relative pos/rot/anchors/z-index/flip/sprite-rect/origin into `avatar`, preserving its skin image references. |
+| Member                      | Signature | Description                                                                                                                                                 |
+| --------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `templateAvatar()`          | `Avatar`  | Fresh spriteless T-pose avatar rooted at the shadow `origin` part, with all default sprite rects, pivots, anchors, z-indices, flips, and limb base lengths. |
+| `editAvatar(avatar, frame)` | `void`    | Copies a frame's relative pos/rot/anchors/z-index/flip/sprite-rect/origin into `avatar`, preserving its skin image references.                              |
 
 ## `extras.render`
 
-| Member | Signature | Description |
-| --- | --- | --- |
-| `drawAvatar(ctx, avatar, options?)` | `void` | Low-level canvas renderer. Options: `scale` (relative geometry only), `x`/`y` (absolute canvas-pixel avatar origin; default `origin.pos * PIX`), `background`. Composes with the active canvas transform and updates caches first. |
-| `spriteAlphaAt(part, p)` | `boolean` | True if model-space point `p` lands on an opaque pixel of `part`'s sprite (respects flip/transform). Requires `refreshAvatar`. |
+| Member                              | Signature | Description                                                                                                                                                                                                                        |
+| ----------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drawAvatar(ctx, avatar, options?)` | `void`    | Low-level canvas renderer. Options: `scale` (relative geometry only), `x`/`y` (absolute canvas-pixel avatar origin; default `origin.pos * PIX`), `background`. Composes with the active canvas transform and updates caches first. |
+| `spriteAlphaAt(part, p)`            | `boolean` | True if model-space point `p` lands on an opaque pixel of `part`'s sprite (respects flip/transform). Requires `refreshAvatar`.                                                                                                     |
 
 Use this only when you need manual rendering (e.g. editor UI, custom transforms, or drawing alongside non-player canvas content). For normal display/animation, use `AvatarPlayer.play`. For multiple players sharing a canvas through `play`, use each player's `z_index` option.
 
@@ -275,7 +279,9 @@ import * as extras from "./lib/extras.js"
 import * as lib from "./lib/index.js"
 
 const parts = extras.parts.avatarParts(avatar)
-const hand = parts.find(part => extras.parts.partName(avatar, part) === "hand_l")
+const hand = parts.find(
+  (part) => extras.parts.partName(avatar, part) === "hand_l",
+)
 if (hand?.sprite) {
   hand.sprite.x = 100 // actual sheet pixels; inspector grid value = x / lib.defaults.SPRITE_GRID
   hand.z_index = 4
@@ -287,13 +293,13 @@ if (hand?.sprite) {
 ```ts
 extras.parts.refreshAvatar(avatar)
 const p = new extras.Vec2(
-  (clientX - rect.left) * (canvas.width / rect.width) / lib.defaults.PIX,
-  (clientY - rect.top) * (canvas.height / rect.height) / lib.defaults.PIX
+  ((clientX - rect.left) * (canvas.width / rect.width)) / lib.defaults.PIX,
+  ((clientY - rect.top) * (canvas.height / rect.height)) / lib.defaults.PIX,
 )
 
-const hitPart = extras.parts.avatarParts(avatar).find(part =>
-  extras.render.spriteAlphaAt(part, p)
-)
+const hitPart = extras.parts
+  .avatarParts(avatar)
+  .find((part) => extras.render.spriteAlphaAt(part, p))
 
 const limb = avatar.origin!.torso!.arm_l!
 const limbOrigin = extras.world.worldPos(limb)
