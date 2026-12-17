@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-router"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { AuthLayout } from "@/components/Common/AuthLayout"
 import {
   Form,
   FormControl,
@@ -22,18 +21,23 @@ import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 
 const formSchema = z
   .object({
-    email: z.email({ message: "Invalid email address" }),
-    full_name: z.string().min(1, { message: "Full Name is required" }),
+    email: z.email({ message: "Adresse e-mail invalide" }),
+    full_name: z
+      .string()
+      .trim()
+      .min(1, { message: "Le nom est requis" })
+      .max(30, { message: "Le nom doit contenir au maximum 30 caractères" }),
     password: z
       .string()
-      .min(1, { message: "Password is required" })
-      .min(8, { message: "Password must be at least 8 characters" }),
+      .min(1, { message: "Le mot de passe est requis" })
+      .min(8, { message: "Le mot de passe doit contenir au moins 8 caractères" })
+      .max(128, { message: "Le mot de passe doit contenir au maximum 128 caractères" }),
     confirm_password: z
       .string()
-      .min(1, { message: "Password confirmation is required" }),
+      .min(1, { message: "La confirmation est requise" }),
   })
   .refine((data) => data.password === data.confirm_password, {
-    message: "The passwords don't match",
+    message: "Les mots de passe ne correspondent pas",
     path: ["confirm_password"],
   })
 
@@ -44,14 +48,14 @@ export const Route = createFileRoute("/signup")({
   beforeLoad: async () => {
     if (isLoggedIn()) {
       throw redirect({
-        to: "/",
+        to: "/app",
       })
     }
   },
   head: () => ({
     meta: [
       {
-        title: "Sign Up - FastAPI Template",
+        title: "Inscription - Sessio",
       },
     ],
   }),
@@ -80,108 +84,126 @@ function SignUp() {
   }
 
   return (
-    <AuthLayout>
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-col gap-6"
-        >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Create an account</h1>
-          </div>
+    <div className="flex min-h-svh w-full justify-center bg-[#f4f4f5] px-4 pt-6 pb-10">
+      <div className="flex w-full max-w-sm flex-col">
+        <img
+          src="/assets/images/connexion.svg"
+          alt="Logo Sessio"
+          className="mx-auto mt-6 h-24 w-auto object-contain"
+        />
+        <Form {...form}>
+          <form
+            noValidate
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="mt-6 flex flex-col gap-5"
+          >
+            <div className="flex flex-col gap-2">
+              <h1 className="text-3xl font-bold tracking-tight text-[#1e1b2e]">Créer un compte</h1>
+            </div>
 
-          <div className="grid gap-4">
-            <FormField
-              control={form.control}
-              name="full_name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input
-                      data-testid="full-name-input"
-                      placeholder="User"
-                      type="text"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="full_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Nom complet</FormLabel>
+                    <FormControl>
+                      <Input
+                        data-testid="full-name-input"
+                        placeholder="Votre nom"
+                        autoComplete="name"
+                        maxLength={30}
+                        type="text"
+                        className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      data-testid="email-input"
-                      placeholder="user@example.com"
-                      type="email"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Adresse e-mail</FormLabel>
+                    <FormControl>
+                      <Input
+                        data-testid="email-input"
+                        placeholder="nom@exemple.fr"
+                        autoComplete="email"
+                        type="email"
+                        className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <PasswordInput
-                      data-testid="password-input"
-                      placeholder="Password"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Mot de passe</FormLabel>
+                    <FormControl>
+                      <PasswordInput
+                        data-testid="password-input"
+                        placeholder="Au moins 8 caractères"
+                        autoComplete="new-password"
+                        className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="confirm_password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
-                  <FormControl>
-                    <PasswordInput
-                      data-testid="confirm-password-input"
-                      placeholder="Confirm Password"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="confirm_password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-[#1e1b2e]">Confirmer le mot de passe</FormLabel>
+                    <FormControl>
+                      <PasswordInput
+                        data-testid="confirm-password-input"
+                        placeholder="Ressaisissez votre mot de passe"
+                        autoComplete="new-password"
+                        className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
 
-            <LoadingButton
-              type="submit"
-              className="w-full"
-              loading={signUpMutation.isPending}
-            >
-              Sign Up
-            </LoadingButton>
-          </div>
+              <LoadingButton
+                type="submit"
+                className="h-11 w-full rounded-xl bg-[#e8622a] text-sm font-semibold text-white hover:bg-[#d55520]"
+                loading={signUpMutation.isPending}
+              >
+                Créer un compte
+              </LoadingButton>
+            </div>
 
-          <div className="text-center text-sm">
-            Already have an account?{" "}
-            <RouterLink to="/login" className="underline underline-offset-4">
-              Log in
-            </RouterLink>
-          </div>
-        </form>
-      </Form>
-    </AuthLayout>
+            <div className="text-center text-sm text-[#1e1b2e]">
+              Vous avez déjà un compte ?{" "}
+              <RouterLink to="/login" className="font-medium text-[#4840a8] underline underline-offset-4">
+                Se connecter
+              </RouterLink>
+            </div>
+          </form>
+        </Form>
+      </div>
+    </div>
   )
 }
+

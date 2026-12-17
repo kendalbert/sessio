@@ -26,13 +26,23 @@ const useAuth = () => {
     enabled: isLoggedIn(),
   })
 
+  const showAuthError = (message: string) => {
+    const translations: Record<string, string> = {
+      "Incorrect email or password": "Adresse e-mail ou mot de passe incorrect",
+      "Inactive user": "Ce compte est désactivé",
+      "The user with this email already exists in the system":
+        "Un compte existe déjà avec cette adresse e-mail",
+    }
+    showErrorToast(translations[message] ?? message)
+  }
+
   const signUpMutation = useMutation({
     mutationFn: (data: UserRegister) =>
       UsersService.registerUser({ body: data }),
     onSuccess: () => {
       navigate({ to: "/login" })
     },
-    onError: handleError.bind(showErrorToast),
+    onError: handleError.bind(showAuthError),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] })
     },
@@ -42,20 +52,25 @@ const useAuth = () => {
     const response = await LoginService.loginAccessToken({
       body: data,
     })
+    // Never reuse another account's cached profile or session data.
+    await queryClient.cancelQueries()
+    queryClient.removeQueries()
     localStorage.setItem("access_token", response.data.access_token)
   }
 
   const loginMutation = useMutation({
     mutationFn: login,
     onSuccess: () => {
-      navigate({ to: "/" })
+      navigate({ to: "/app", replace: true })
     },
-    onError: handleError.bind(showErrorToast),
+    onError: handleError.bind(showAuthError),
   })
 
   const logout = () => {
     localStorage.removeItem("access_token")
-    navigate({ to: "/login" })
+    void queryClient.cancelQueries()
+    queryClient.clear()
+    navigate({ to: "/login", replace: true })
   }
 
   return {
