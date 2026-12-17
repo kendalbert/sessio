@@ -1,5 +1,6 @@
 import { ArrowRight, ChevronRight, Copy, Share2, Users } from "lucide-react"
 import { useState } from "react"
+import { PaIcon } from "@/components/Common/PaIcon"
 import { RoomConfiguration } from "@/components/active-pause/RoomConfiguration"
 import { RunningRoom } from "@/components/active-pause/RunningRoom"
 import { useActiveRoom } from "@/hooks/useActiveRoom"
@@ -54,8 +55,8 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
         </> : summary ? <>
           <h1 className="text-3xl font-extrabold">Bilan de la pause</h1>
           <section className="space-y-3 rounded-3xl bg-[#ece7f8] p-5">
-            <div className="text-center"><p className="text-4xl font-extrabold text-[#5a4fcf]">+{summary.points_earned} PA</p><p className="mt-1 text-xs text-[#52525b]">Points gagnés pendant cette séance</p></div>
-            <dl className="space-y-2 text-sm"><div className="flex justify-between"><dt>Mouvements terminés</dt><dd className="font-bold">{summary.completed_movements}</dd></div><div className="flex justify-between"><dt>Mouvements passés</dt><dd className="font-bold">{summary.skipped_movements}</dd></div><div className="flex justify-between"><dt>Durée totale</dt><dd className="font-bold">{summary.duration_seconds} s</dd></div><div className="flex justify-between"><dt>Activité comptabilisée</dt><dd className="font-bold">{summary.activity_seconds} s</dd></div><div className="flex justify-between"><dt>Bonus groupe (inclus)</dt><dd className="font-bold">{summary.group_bonus} PA</dd></div><div className="flex justify-between"><dt>Solde total du compte</dt><dd className="font-bold">{summary.action_points} PA</dd></div></dl>
+            <div className="text-center"><p className="flex items-center justify-center gap-2 text-4xl font-extrabold text-[#5a4fcf]"><PaIcon className="h-8 w-8" />+{summary.points_earned} PA</p><p className="mt-1 text-xs text-[#52525b]">Points gagnés pendant cette séance</p></div>
+            <dl className="space-y-2 text-sm"><div className="flex justify-between"><dt>Mouvements terminés</dt><dd className="font-bold">{summary.completed_movements}</dd></div><div className="flex justify-between"><dt>Mouvements passés</dt><dd className="font-bold">{summary.skipped_movements}</dd></div><div className="flex justify-between"><dt>Durée totale</dt><dd className="font-bold">{summary.duration_seconds} s</dd></div><div className="flex justify-between"><dt>Activité comptabilisée</dt><dd className="font-bold">{summary.activity_seconds} s</dd></div><div className="flex justify-between"><dt>Bonus groupe (inclus)</dt><dd className="flex items-center gap-1 font-bold"><PaIcon />{summary.group_bonus} PA</dd></div><div className="flex justify-between"><dt>Solde total du compte</dt><dd className="flex items-center gap-1 font-bold"><PaIcon />{summary.action_points} PA</dd></div></dl>
           </section>
           <button type="button" onClick={session.dismissSummary} className={primary}>Retour aux pauses actives</button>
         </> : <>

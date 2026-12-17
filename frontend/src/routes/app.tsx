@@ -4,6 +4,7 @@ import { BottomNav } from "@/components/navigation/BottomNav"
 import { PageViewport } from "@/components/navigation/PageViewport"
 import type { PageId } from "@/components/navigation/tabs"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
+import { AvatarPage } from "@/pages/AvatarPage"
 import { HomePage } from "@/pages/HomePage"
 import { ActivePausePage } from "@/pages/ActivePausePage"
 import { StatisticsPage } from "@/pages/StatisticsPage"
@@ -19,18 +20,6 @@ export const Route = createFileRoute("/app")({
   component: SessioApp,
   head: () => ({ meta: [{ title: "Sessio" }] }),
 })
-
-// A real page slot, intentionally without fabricated data or API calls.
-function PendingPage({ title }: { title: string }) {
-  return (
-    <div className="mx-auto w-full max-w-sm px-4 pt-12 pb-6">
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      <p className="mt-3 text-sm text-[#52525b]">
-        Cette page sera intégrée à la prochaine étape de développement.
-      </p>
-    </div>
-  )
-}
 
 function SessioApp() {
   const [activePage, setActivePage] = useState<PageId>("home")
@@ -51,7 +40,7 @@ function SessioApp() {
         activePage={activePage}
         pages={{
           statistics: <StatisticsPage key={user?.id ?? "pending"} userId={user?.id} />,
-          avatar: <PendingPage title="Avatar" />,
+          avatar: <AvatarPage key={user?.id ?? "pending"} userId={user?.id} currentAvatarId={user?.current_avatar_id} />,
           home: (
             <HomePage
               firstName={firstName}

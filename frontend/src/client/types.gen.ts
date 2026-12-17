@@ -122,6 +122,16 @@ export type CoinsPublic = {
 };
 
 /**
+ * DisabilitySelection
+ */
+export type DisabilitySelection = {
+    /**
+     * Disability Ids
+     */
+    disability_ids: Array<number>;
+};
+
+/**
  * Environment
  */
 export type Environment = {
@@ -1631,6 +1641,47 @@ export type bodypartsReadBodypartsResponses = {
 };
 
 export type bodypartsReadBodypartsResponse = bodypartsReadBodypartsResponses[keyof bodypartsReadBodypartsResponses];
+
+export type bodypartsReadMyDisabilitiesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/bodyparts/me';
+};
+
+export type bodypartsReadMyDisabilitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: DisabilitySelection;
+};
+
+export type bodypartsReadMyDisabilitiesResponse = bodypartsReadMyDisabilitiesResponses[keyof bodypartsReadMyDisabilitiesResponses];
+
+export type bodypartsUpdateMyDisabilitiesData = {
+    body: DisabilitySelection;
+    path?: never;
+    query?: never;
+    url: '/api/v1/bodyparts/me';
+};
+
+export type bodypartsUpdateMyDisabilitiesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type bodypartsUpdateMyDisabilitiesError = bodypartsUpdateMyDisabilitiesErrors[keyof bodypartsUpdateMyDisabilitiesErrors];
+
+export type bodypartsUpdateMyDisabilitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: DisabilitySelection;
+};
+
+export type bodypartsUpdateMyDisabilitiesResponse = bodypartsUpdateMyDisabilitiesResponses[keyof bodypartsUpdateMyDisabilitiesResponses];
 
 export type bodypartsReadBodypartData = {
     body?: never;
