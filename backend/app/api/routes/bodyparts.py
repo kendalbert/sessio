@@ -16,7 +16,9 @@ class DisabilitySelection(BaseModel):
 
 @router.get("/", response_model=list[BodyPart])
 def read_bodyparts(session: SessionDep) -> list[BodyPart]:
-    return list(session.exec(select(BodyPart).order_by(col(BodyPart.disability_id))).all())
+    return list(
+        session.exec(select(BodyPart).order_by(col(BodyPart.disability_id))).all()
+    )
 
 
 @router.get("/me", response_model=DisabilitySelection)
@@ -47,7 +49,10 @@ def update_my_disabilities(
     requested = set(body.disability_ids)
     # IDs 0–100 are reserved for restrictions, not room equipment.
     for disability_id in requested:
-        if not 0 <= disability_id <= 100 or session.get(BodyPart, disability_id) is None:
+        if (
+            not 0 <= disability_id <= 100
+            or session.get(BodyPart, disability_id) is None
+        ):
             raise HTTPException(422, "Invalid disability selection")
     existing = session.exec(
         select(UserDisability).where(UserDisability.user_id == user_id)
