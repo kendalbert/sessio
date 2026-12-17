@@ -5,6 +5,7 @@ import { PageViewport } from "@/components/navigation/PageViewport"
 import type { PageId } from "@/components/navigation/tabs"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 import { HomePage } from "@/pages/HomePage"
+import { ActivePausePage } from "@/pages/ActivePausePage"
 import "@/components/navigation/sessio-navigation.css"
 
 export const Route = createFileRoute("/app")({
@@ -54,7 +55,7 @@ function SessioApp() {
               onOpenActivePause={() => selectPage("active-pause")}
             />
           ),
-          "active-pause": <PendingPage title="Pause active" />,
+          "active-pause": <ActivePausePage key={user?.id ?? "pending"} userId={user?.id} />,
           settings: (
             <div className="mx-auto w-full max-w-sm px-4 pt-12 pb-6">
               <h1 className="text-3xl font-bold tracking-tight">Paramètres</h1>
