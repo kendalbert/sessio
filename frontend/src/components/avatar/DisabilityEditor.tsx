@@ -154,10 +154,9 @@ export function DisabilityEditor({ userId }: { userId: string | undefined }) {
           <button
             type="button"
             disabled={!userId}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fbe4ee] px-3 py-2.5 text-xs font-bold text-[#1e1b2e] disabled:opacity-50"
+            className="inline-flex w-fit items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#fbe4ee] px-3 py-2.5 text-sm font-bold text-[#1e1b2e] disabled:opacity-50"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" /> Ajouter / modifier
-            un handicap
+            <Plus className="h-4 w-4" aria-hidden="true" /> Ajouter un handicap
           </button>
         </DialogTrigger>
         <DialogContent

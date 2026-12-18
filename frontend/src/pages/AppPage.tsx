@@ -90,7 +90,11 @@ export function AppPage() {
         }}
       />
       {!inSession && (
-        <BottomNav activePage={activePage} onSelect={selectPage} />
+        <BottomNav
+          activePage={activePage}
+          onSelect={selectPage}
+          currentAvatarId={user?.current_avatar_id}
+        />
       )}
     </div>
   )
