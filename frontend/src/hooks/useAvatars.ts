@@ -8,6 +8,7 @@ import {
   type SessioUserPublic,
   UsersService,
 } from "@/client"
+import { getAccessToken } from "@/lib/auth"
 
 export type ValidAvatar = Avatar & { id: string; price: number }
 
@@ -88,9 +89,9 @@ export function useAvatars(userId: string | undefined) {
   }
 
   const run = async (action: (sameSession: () => boolean) => Promise<void>) => {
-    const token = localStorage.getItem("access_token")
+    const token = getAccessToken()
     if (!userId || !token || busyRef.current) return false
-    const sameSession = () => localStorage.getItem("access_token") === token
+    const sameSession = () => getAccessToken() === token
     busyRef.current = true
     setBusy(true)
     setError("")

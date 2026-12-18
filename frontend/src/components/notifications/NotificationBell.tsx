@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { settingsError } from "@/hooks/useSettings"
+import { getAccessToken } from "@/lib/auth"
 
 const smallButton =
   "rounded-xl border border-[#c7c4e8] bg-white px-3 py-2 text-xs font-bold text-[#4840a8] disabled:opacity-50"
@@ -36,7 +37,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
   const unread = entries.filter((entry) => !entry.is_read).length
 
   const markRead = async (id: string) => {
-    const token = localStorage.getItem("access_token")
+    const token = getAccessToken()
     if (!userId || !token || lock.current) return
     lock.current = true
     setBusy(true)
@@ -45,7 +46,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
       await NotificationsService.updateNotification({
         body: { notification_id: id, is_read: true },
       })
-      if (localStorage.getItem("access_token") !== token) return
+      if (getAccessToken() !== token) return
       // Reflect the confirmed server mutation immediately, even if refresh fails.
       queryClient.setQueryData<typeof query.data>(key, (old) =>
         old?.map((entry) =>
@@ -54,8 +55,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
       )
       await queryClient.invalidateQueries({ queryKey: key })
     } catch (e) {
-      if (localStorage.getItem("access_token") === token)
-        setError(settingsError(e))
+      if (getAccessToken() === token) setError(settingsError(e))
     } finally {
       lock.current = false
       setBusy(false)

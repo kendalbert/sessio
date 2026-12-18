@@ -109,18 +109,28 @@ test("Logged-out user cannot access protected routes", async ({ page }) => {
   await page.getByRole("button", { name: "Se déconnecter" }).click()
   await page.waitForURL("/login")
 
-  await page.goto("/settings")
+  await page.goto("/app")
   await page.waitForURL("/login")
 })
 
 test("Redirects to /login when token is wrong", async ({ page }) => {
-  await page.goto("/settings")
+  await page.goto("/login")
   await page.evaluate(() => {
     localStorage.setItem("access_token", "invalid_token")
   })
-  await page.goto("/settings")
+  await page.goto("/app")
   await page.waitForURL("/login")
   await expect(page).toHaveURL("/login")
+})
+
+test("Authenticated user is redirected from root to /app", async ({ page }) => {
+  await page.goto("/login")
+  await fillForm(page, firstSuperuser, firstSuperuserPassword)
+  await page.getByRole("button", { name: "Se connecter" }).click()
+  await page.waitForURL("/app")
+  await page.goto("/")
+  await page.waitForURL("/app")
+  await expect(page).toHaveURL(/\/app$/)
 })
 
 test("Welcome is the anonymous entry point", async ({ page }) => {

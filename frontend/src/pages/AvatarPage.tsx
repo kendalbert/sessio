@@ -2,7 +2,7 @@ import { Check, RefreshCw, ShoppingBag } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import type { Avatar } from "@/client"
 import { DisabilityEditor } from "@/components/avatar/DisabilityEditor"
-import { PaIcon } from "@/components/Common/PaIcon"
+import { PaIcon } from "@/components/shared/PaIcon"
 import { isValidAvatar, useAvatars } from "@/hooks/useAvatars"
 
 const DEFAULT_AVATAR_ID = "00000000-0000-0000-0000-000000000000"

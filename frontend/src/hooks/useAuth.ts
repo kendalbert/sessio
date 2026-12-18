@@ -8,12 +8,9 @@ import {
   type UserRegister,
   UsersService,
 } from "@/client"
+import { clearAccessToken, isLoggedIn, setAccessToken } from "@/lib/auth"
 import { handleError } from "@/utils"
 import useCustomToast from "./useCustomToast"
-
-const isLoggedIn = () => {
-  return localStorage.getItem("access_token") !== null
-}
 
 const useAuth = () => {
   const navigate = useNavigate()
@@ -55,7 +52,7 @@ const useAuth = () => {
     // Never reuse another account's cached profile or session data.
     await queryClient.cancelQueries()
     queryClient.removeQueries()
-    localStorage.setItem("access_token", response.data.access_token)
+    setAccessToken(response.data.access_token)
   }
 
   const loginMutation = useMutation({
@@ -67,7 +64,7 @@ const useAuth = () => {
   })
 
   const logout = () => {
-    localStorage.removeItem("access_token")
+    clearAccessToken()
     void queryClient.cancelQueries()
     queryClient.clear()
     navigate({ to: "/login", replace: true })
@@ -81,5 +78,4 @@ const useAuth = () => {
   }
 }
 
-export { isLoggedIn }
 export default useAuth

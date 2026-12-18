@@ -2,7 +2,7 @@ import { ArrowRight, ChevronRight, Copy, Share2, Users } from "lucide-react"
 import { useState } from "react"
 import { RoomConfiguration } from "@/components/active-pause/RoomConfiguration"
 import { RunningRoom } from "@/components/active-pause/RunningRoom"
-import { PaIcon } from "@/components/Common/PaIcon"
+import { PaIcon } from "@/components/shared/PaIcon"
 import { useActiveRoom } from "@/hooks/useActiveRoom"
 
 const primary =

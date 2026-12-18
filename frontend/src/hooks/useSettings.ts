@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 import { useRef, useState } from "react"
 import { FeedbackService, type SessioUserPublic, UsersService } from "@/client"
+import { getAccessToken } from "@/lib/auth"
 import { clearNotificationPreferences } from "@/lib/notificationPreferences"
 
 export function settingsError(error: unknown) {
@@ -58,9 +59,9 @@ export function useSettings(userId: string | undefined, logout: () => void) {
   }
 
   const run = async (action: (sameSession: () => boolean) => Promise<void>) => {
-    const token = localStorage.getItem("access_token")
+    const token = getAccessToken()
     if (lock.current || !token || !userId) return false
-    const sameSession = () => localStorage.getItem("access_token") === token
+    const sameSession = () => getAccessToken() === token
     lock.current = true
     setBusy(true)
     clear()
