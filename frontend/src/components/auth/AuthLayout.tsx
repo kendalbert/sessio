@@ -22,7 +22,9 @@ export function AuthLayout({
         <h1 className="mt-6 text-left text-3xl font-bold tracking-tight">
           {title}
         </h1>
-        {subtitle && <p className="mt-1 text-sm text-sessio-muted">{subtitle}</p>}
+        {subtitle && (
+          <p className="mt-1 text-sm text-sessio-muted">{subtitle}</p>
+        )}
         {children}
       </div>
     </main>

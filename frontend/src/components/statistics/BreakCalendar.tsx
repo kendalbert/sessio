@@ -49,7 +49,9 @@ export function BreakCalendar({ userId }: { userId: string | undefined }) {
       aria-label="Calendrier des pauses actives"
       className="rounded-3xl border border-sessio-soft-border bg-white p-3.5 text-sessio-ink"
     >
-      <h2 className="text-sm font-bold text-sessio-secondary-strong">Mes pauses actives</h2>
+      <h2 className="text-sm font-bold text-sessio-secondary-strong">
+        Mes pauses actives
+      </h2>
       <div className="mb-2 mt-1 flex items-center justify-between gap-1">
         <p className="text-base font-extrabold capitalize">
           {monthFormat.format(
