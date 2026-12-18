@@ -33,10 +33,10 @@ export function BottomNav({ activePage, onSelect }: BottomNavProps) {
               aria-current={isActive ? "page" : undefined}
               aria-controls={`sessio-panel-${id}`}
               onClick={() => onSelect(id)}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-[#1e1b2e] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5a4fcf] ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-sessio-ink transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sessio-secondary ${
                 isActive
-                  ? "border-[#8c84d8] bg-[#e6e1f5]"
-                  : "border-transparent hover:bg-white/60 hover:text-[#5a4fcf]"
+                  ? "border-sessio-lilac bg-[#e6e1f5]"
+                  : "border-transparent hover:bg-white/60 hover:text-sessio-secondary"
               }`}
             >
               {Icon ? (

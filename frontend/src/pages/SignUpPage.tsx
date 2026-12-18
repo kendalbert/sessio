@@ -79,7 +79,7 @@ export function SignUpPage() {
               name="full_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                  <FormLabel className="text-xs font-semibold text-sessio-ink">
                     Nom complet
                   </FormLabel>
                   <FormControl>
@@ -89,7 +89,7 @@ export function SignUpPage() {
                       autoComplete="name"
                       maxLength={30}
                       type="text"
-                      className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                      className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                       {...field}
                     />
                   </FormControl>
@@ -103,7 +103,7 @@ export function SignUpPage() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                  <FormLabel className="text-xs font-semibold text-sessio-ink">
                     Adresse e-mail
                   </FormLabel>
                   <FormControl>
@@ -112,7 +112,7 @@ export function SignUpPage() {
                       placeholder="nom@exemple.fr"
                       autoComplete="email"
                       type="email"
-                      className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                      className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                       {...field}
                     />
                   </FormControl>
@@ -126,7 +126,7 @@ export function SignUpPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                  <FormLabel className="text-xs font-semibold text-sessio-ink">
                     Mot de passe
                   </FormLabel>
                   <FormControl>
@@ -134,7 +134,7 @@ export function SignUpPage() {
                       data-testid="password-input"
                       placeholder="Au moins 8 caractères"
                       autoComplete="new-password"
-                      className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                      className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                       {...field}
                     />
                   </FormControl>
@@ -148,7 +148,7 @@ export function SignUpPage() {
               name="confirm_password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                  <FormLabel className="text-xs font-semibold text-sessio-ink">
                     Confirmer le mot de passe
                   </FormLabel>
                   <FormControl>
@@ -156,7 +156,7 @@ export function SignUpPage() {
                       data-testid="confirm-password-input"
                       placeholder="Ressaisissez votre mot de passe"
                       autoComplete="new-password"
-                      className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                      className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                       {...field}
                     />
                   </FormControl>
@@ -167,18 +167,18 @@ export function SignUpPage() {
 
             <LoadingButton
               type="submit"
-              className="h-11 w-full rounded-xl bg-[#e8622a] text-sm font-semibold text-white hover:bg-[#d55520]"
+              className="w-full"
               loading={signUpMutation.isPending}
             >
               Créer un compte
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm text-[#1e1b2e]">
+          <div className="text-center text-sm text-sessio-ink">
             Vous avez déjà un compte ?{" "}
             <RouterLink
               to="/login"
-              className="font-medium text-[#4840a8] underline underline-offset-4"
+              className="font-medium text-sessio-secondary-strong underline underline-offset-4"
             >
               Se connecter
             </RouterLink>

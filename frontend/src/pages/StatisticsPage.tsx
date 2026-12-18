@@ -18,10 +18,10 @@ function duration(seconds: number) {
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="min-w-0 rounded-2xl bg-white p-3.5">
-      <dt className="text-xs font-medium leading-snug text-[#52525b]">
+      <dt className="text-xs font-medium leading-snug text-sessio-muted">
         {label}
       </dt>
-      <dd className="mt-2 break-words text-xl font-extrabold tabular-nums text-[#1e1b2e]">
+      <dd className="mt-2 break-words text-xl font-extrabold tabular-nums text-sessio-ink">
         {value}
       </dd>
     </div>
@@ -45,7 +45,7 @@ function BadgeImage({ badge }: { badge: Badge }) {
       className="h-12 w-12 object-contain"
     />
   ) : (
-    <Award aria-hidden="true" className="h-8 w-8 text-[#5a4fcf]" />
+    <Award aria-hidden="true" className="h-8 w-8 text-sessio-secondary" />
   )
 }
 
@@ -53,23 +53,23 @@ function BadgeCard({ badge, earned }: { badge: Badge; earned: boolean }) {
   return (
     <li className="flex items-center gap-3 rounded-2xl bg-white p-3">
       <div
-        className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${earned ? "bg-[#ece7f8]" : "bg-[#f4f4f5]"}`}
+        className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${earned ? "bg-sessio-secondary-soft" : "bg-sessio-bg"}`}
       >
         {earned ? (
           <BadgeImage key={badge.image_url} badge={badge} />
         ) : (
-          <Lock aria-hidden="true" className="h-6 w-6 text-[#71717a]" />
+          <Lock aria-hidden="true" className="h-6 w-6 text-sessio-subtle" />
         )}
       </div>
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm font-bold">{badge.name}</p>
         {badge.description && (
-          <p className="mt-1 break-words text-xs leading-relaxed text-[#52525b]">
+          <p className="mt-1 break-words text-xs leading-relaxed text-sessio-muted">
             {badge.description}
           </p>
         )}
         <p
-          className={`mt-1.5 text-xs font-semibold ${earned ? "text-[#4d43b5]" : "text-[#71717a]"}`}
+          className={`mt-1.5 text-xs font-semibold ${earned ? "text-[#4d43b5]" : "text-sessio-subtle"}`}
         >
           {earned ? "Débloqué" : "À débloquer"}
         </p>
@@ -111,7 +111,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
     <div
       data-testid="sessio-statistics"
       data-ready={ready}
-      className="flex min-h-full w-full justify-center bg-[#f4f4f5] px-4 pt-6 pb-6 text-[#1e1b2e]"
+      className="flex min-h-full w-full justify-center bg-sessio-bg px-4 pt-6 pb-6 text-sessio-ink"
     >
       <div className="flex w-full max-w-sm flex-col gap-5">
         <header className="flex items-start justify-between gap-3">
@@ -119,7 +119,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
             <h1 className="text-3xl font-extrabold tracking-tight">
               Statistiques
             </h1>
-            <p className="mt-1 text-sm text-[#52525b]">
+            <p className="mt-1 text-sm text-sessio-muted">
               Retrouve tes progrès depuis tes premières pauses.
             </p>
           </div>
@@ -129,7 +129,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
             title="Actualiser"
             disabled={!userId || loading}
             onClick={refresh}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ece7f8] text-[#5a4fcf] disabled:opacity-50"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sessio-secondary-soft text-sessio-secondary disabled:opacity-50"
           >
             <RefreshCw
               className={`h-5 w-5 ${loading ? "animate-spin motion-reduce:animate-none" : ""}`}
@@ -149,7 +149,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
         {!stats ? (
           <p
             role="status"
-            className="rounded-2xl bg-white p-4 text-sm text-[#52525b]"
+            className="rounded-2xl bg-white p-4 text-sm text-sessio-muted"
           >
             {statistics.isError
               ? "Statistiques indisponibles."
@@ -157,19 +157,19 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
           </p>
         ) : (
           <>
-            <section className="rounded-3xl bg-[#ece7f8] p-5">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#5a4fcf]">
+            <section className="rounded-3xl bg-sessio-secondary-soft p-5">
+              <div className="flex items-center gap-2 text-sm font-bold text-sessio-secondary">
                 <Clock className="h-5 w-5" /> Temps d'activité
               </div>
-              <p className="mt-3 text-3xl font-extrabold tabular-nums text-[#5a4fcf]">
+              <p className="mt-3 text-3xl font-extrabold tabular-nums text-sessio-secondary">
                 {duration(stats.total_activity_seconds)}
               </p>
-              <p className="mt-1 text-xs text-[#52525b]">
+              <p className="mt-1 text-xs text-sessio-muted">
                 Temps de mouvements comptabilisé par Sessio
               </p>
             </section>
             <section aria-label="Mes compteurs">
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#52525b]">
+              <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-sessio-muted">
                 Mes pauses
               </h2>
               <dl className="grid grid-cols-2 gap-2.5">
@@ -206,7 +206,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
                   }
                 />
               </dl>
-              <p className="mt-2 text-xs leading-relaxed text-[#52525b]">
+              <p className="mt-2 text-xs leading-relaxed text-sessio-muted">
                 L'utilisation correspond au temps où l'application est au
                 premier plan, pas à une mesure d'activité physique. Chaque
                 ouverture de l'application constitue une session de mesure.
@@ -226,7 +226,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
                   value={`${stats.best_streak} j`}
                 />
               </dl>
-              <p className="mt-2 text-xs text-[#52525b]">
+              <p className="mt-2 text-xs text-sessio-muted">
                 Jours consécutifs avec au moins un mouvement terminé (jours
                 UTC).
               </p>
@@ -245,7 +245,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold">Mes badges</h2>
             {catalog.data && unlocked.data && (
-              <span className="rounded-full bg-[#ece7f8] px-3 py-1 text-xs font-bold text-[#5a4fcf]">
+              <span className="rounded-full bg-sessio-secondary-soft px-3 py-1 text-xs font-bold text-sessio-secondary">
                 {earnedIds.size}/{badges.length} débloqués
               </span>
             )}
@@ -269,7 +269,7 @@ export function StatisticsPage({ userId }: { userId: string | undefined }) {
           ) : (
             <p
               role="status"
-              className="rounded-2xl bg-white p-4 text-sm text-[#52525b]"
+              className="rounded-2xl bg-white p-4 text-sm text-sessio-muted"
             >
               {catalog.isError || unlocked.isError
                 ? "Badges indisponibles."

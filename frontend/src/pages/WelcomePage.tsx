@@ -16,11 +16,7 @@ export function WelcomePage() {
         <p className="text-slate-600">Prêt à commencer votre session ?</p>
       </div>
 
-      <Button
-        asChild
-        size="lg"
-        className="w-full max-w-xs rounded-xl bg-[#e8622a] text-white hover:bg-[#d55520]"
-      >
+      <Button asChild size="lg" className="w-full max-w-xs">
         <Link to="/login">Continuer</Link>
       </Button>
     </main>

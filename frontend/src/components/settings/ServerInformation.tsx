@@ -36,7 +36,7 @@ export function PoliciesPanel() {
             type="button"
             aria-pressed={document === id}
             onClick={() => setDocument(id)}
-            className={`flex-1 rounded-xl p-3 text-xs font-bold ${document === id ? "bg-[#5a4fcf] text-white" : "bg-white text-[#4840a8]"}`}
+            className={`sessio-button sessio-button-sm flex-1 ${document === id ? "sessio-button-secondary" : "sessio-button-outline"}`}
           >
             {label}
           </button>

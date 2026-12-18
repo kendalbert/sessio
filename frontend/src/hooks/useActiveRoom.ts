@@ -17,7 +17,7 @@ export function roomError(error: unknown) {
       "No active room": "Aucune salle active.",
       "Room code not found": "Code de salle introuvable.",
       "Leave your current room first":
-        "Tu es déjà dans une salle. Utilise Reprendre ma salle.",
+        "Tu es déjà dans une salle. Termine-la ou quitte-la d'abord.",
       "Room already started": "La séance a déjà commencé.",
       "No compatible movements for the selected duration":
         "Aucun mouvement compatible. Essaie une durée différente ou retire les filtres.",
@@ -39,6 +39,7 @@ function isMissing(error: unknown) {
 }
 
 export function useActiveRoom(userId: string | undefined) {
+  const [initializing, setInitializing] = useState(true)
   const [room, setRoom] = useState<RoomPublic | null>(null)
   const [summary, setSummary] = useState<RoomSummary | null>(null)
   const [mode, setMode] = useState<"solo" | "group">("group")
@@ -66,7 +67,33 @@ export function useActiveRoom(userId: string | undefined) {
     )
   }, [room, summary, userId])
 
-  // No GET on tab selection or initial mount. Poll only after explicit room entry.
+  // Restore an in-progress room when /app is opened or refreshed.
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    setInitializing(true)
+    setRoom(null)
+    setSummary(null)
+    setError("")
+    setSyncError("")
+    setMode("group")
+    const restore = async () => {
+      try {
+        const { data } = await RoomsService.readMyRoom()
+        if (!cancelled) setRoom(data)
+      } catch (e) {
+        if (!cancelled && !isMissing(e)) setError(roomError(e))
+      } finally {
+        if (!cancelled) setInitializing(false)
+      }
+    }
+    void restore()
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
+  // Poll the active room while the user is inside a session or waiting room.
   useEffect(() => {
     if (!roomId || busy) return
     let cancelled = false
@@ -80,7 +107,7 @@ export function useActiveRoom(userId: string | undefined) {
         if (!valid()) return
         if (data.id !== roomId) {
           setRoom(null)
-          setError("La salle a changé. Utilise Reprendre ma salle.")
+          setError("La salle a changé. Recharge la page pour la retrouver.")
           return
         }
         setRoom(data)
@@ -164,13 +191,6 @@ export function useActiveRoom(userId: string | undefined) {
       setRoom(data)
       setSummary(null)
     })
-  const resume = () =>
-    run(async () => {
-      const { data } = await RoomsService.readMyRoom()
-      setMode("group") // The V2 API does not store a solo/collective flag.
-      setRoom(data)
-      setSummary(null)
-    })
   const save = (body: RoomSettingsUpdate) =>
     run(async () => {
       setRoom((await RoomsService.updateRoomSettings({ body })).data)
@@ -215,6 +235,7 @@ export function useActiveRoom(userId: string | undefined) {
     })
 
   return {
+    initializing,
     room,
     summary,
     mode,
@@ -223,7 +244,6 @@ export function useActiveRoom(userId: string | undefined) {
     syncError,
     create,
     join,
-    resume,
     save,
     start,
     skip,
@@ -231,3 +251,5 @@ export function useActiveRoom(userId: string | undefined) {
     dismissSummary: () => setSummary(null),
   }
 }
+
+export type ActiveRoomSession = ReturnType<typeof useActiveRoom>

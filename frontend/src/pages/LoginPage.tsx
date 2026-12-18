@@ -58,7 +58,7 @@ export function LoginPage() {
             name="username"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                <FormLabel className="text-xs font-semibold text-sessio-ink">
                   Adresse e-mail
                 </FormLabel>
                 <FormControl>
@@ -67,7 +67,7 @@ export function LoginPage() {
                     placeholder="nom@exemple.fr"
                     type="email"
                     autoComplete="username"
-                    className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                    className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                     {...field}
                   />
                 </FormControl>
@@ -81,7 +81,7 @@ export function LoginPage() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                <FormLabel className="text-xs font-semibold text-sessio-ink">
                   Mot de passe
                 </FormLabel>
                 <FormControl>
@@ -89,7 +89,7 @@ export function LoginPage() {
                     data-testid="password-input"
                     autoComplete="current-password"
                     placeholder="Saisissez votre mot de passe"
-                    className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                    className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                     {...field}
                   />
                 </FormControl>
@@ -101,7 +101,7 @@ export function LoginPage() {
           <div className="-mt-1 flex justify-end">
             <RouterLink
               to="/recover-password"
-              className="text-xs font-medium text-[#5a4fcf] underline underline-offset-2 hover:opacity-80"
+              className="text-xs font-medium text-sessio-secondary underline underline-offset-2 hover:opacity-80"
             >
               Mot de passe oublié ?
             </RouterLink>
@@ -111,24 +111,19 @@ export function LoginPage() {
             <LoadingButton
               type="submit"
               loading={loginMutation.isPending}
-              className="h-11 w-full rounded-xl bg-[#e8622a] text-sm font-semibold text-white hover:bg-[#d55520]"
+              className="w-full"
             >
               <span>Se connecter</span>
               <ArrowRight className="ml-1.5 h-4 w-4" />
             </LoadingButton>
 
-            <Button
-              asChild
-              type="button"
-              variant="outline"
-              className="h-11 w-full rounded-xl border-[#8c84d8] bg-[#f5f4fc] text-sm font-semibold text-[#4840a8] hover:bg-[#eceaf8] dark:bg-[#f5f4fc] dark:hover:bg-[#eceaf8]"
-            >
+            <Button asChild type="button" variant="outline" className="w-full">
               <RouterLink to="/signup">Créer un compte</RouterLink>
             </Button>
           </div>
           <RouterLink
             to="/welcome"
-            className="text-center text-sm text-[#4840a8] underline"
+            className="text-center text-sm text-sessio-secondary-strong underline"
           >
             Retour à la bienvenue
           </RouterLink>

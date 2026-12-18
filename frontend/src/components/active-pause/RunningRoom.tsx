@@ -41,12 +41,12 @@ export function RunningRoom({
       )
     : null
   return (
-    <section className="space-y-4 rounded-3xl border border-[#c7c0f5] bg-white p-5 text-center">
+    <section className="space-y-4 rounded-3xl border border-sessio-border bg-white p-5 text-center">
       {room.status === "ready_to_finish" ? (
         <p role="status">Séance terminée. Enregistrement du bilan…</p>
       ) : (
         <>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#5a4fcf]">
+          <p className="text-xs font-bold uppercase tracking-widest text-sessio-secondary">
             Mouvement {(room.current_movement_index ?? 0) + 1} /{" "}
             {room.movement_ids.length}
           </p>
@@ -54,9 +54,9 @@ export function RunningRoom({
             {movement?.name ?? "Chargement du mouvement…"}
           </h2>
           {movement?.description && (
-            <p className="text-sm text-[#52525b]">{movement.description}</p>
+            <p className="text-sm text-sessio-muted">{movement.description}</p>
           )}
-          <div className="text-5xl font-extrabold tabular-nums text-[#e86238]">
+          <div className="text-5xl font-extrabold tabular-nums text-sessio-primary">
             {remaining === null ? "—" : `${remaining} s`}
           </div>
           {error && (
@@ -64,7 +64,7 @@ export function RunningRoom({
               {roomError(error)}
             </p>
           )}
-          <p className="text-xs text-[#52525b]">
+          <p className="text-xs text-sessio-muted">
             Animation et détection de mouvement à intégrer. Le serveur pilote la
             progression.
           </p>
@@ -73,7 +73,7 @@ export function RunningRoom({
               type="button"
               disabled={busy || remaining === 0}
               onClick={() => void onSkip()}
-              className="w-full rounded-xl border border-[#8c84d8] p-3 text-sm font-bold text-[#5a4fcf] disabled:opacity-50"
+              className="sessio-button sessio-button-outline w-full"
             >
               Passer le mouvement
             </button>

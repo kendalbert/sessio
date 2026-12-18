@@ -50,6 +50,7 @@ def compatible_movements(
         movement_tags = tags.get(movement.id, set())
         if movement_tags & restrictions:
             continue
-        if {tag for tag in movement_tags if tag > 100} <= environment_ids:
+        required_environments = {tag for tag in movement_tags if tag > 100}
+        if not environment_ids or required_environments <= environment_ids:
             result.append(movement)
     return result

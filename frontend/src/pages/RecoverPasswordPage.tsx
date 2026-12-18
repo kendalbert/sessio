@@ -64,7 +64,7 @@ export function RecoverPasswordPage() {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                <FormLabel className="text-xs font-semibold text-sessio-ink">
                   Email
                 </FormLabel>
                 <FormControl>
@@ -72,7 +72,7 @@ export function RecoverPasswordPage() {
                     data-testid="email-input"
                     placeholder="user@example.com"
                     type="email"
-                    className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                    className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                     {...field}
                   />
                 </FormControl>
@@ -83,17 +83,17 @@ export function RecoverPasswordPage() {
 
           <LoadingButton
             type="submit"
-            className="h-11 w-full rounded-xl bg-[#e8622a] text-sm font-semibold text-white hover:bg-[#d55520]"
+            className="w-full"
             loading={mutation.isPending}
           >
             Continue
           </LoadingButton>
 
-          <div className="text-center text-sm text-[#1e1b2e]">
+          <div className="text-center text-sm text-sessio-ink">
             Remember your password?{" "}
             <RouterLink
               to="/login"
-              className="font-medium text-[#4840a8] underline underline-offset-4"
+              className="font-medium text-sessio-secondary-strong underline underline-offset-4"
             >
               Log in
             </RouterLink>

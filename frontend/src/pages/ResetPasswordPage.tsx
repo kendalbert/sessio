@@ -77,14 +77,14 @@ export function ResetPasswordPage({ token }: { token: string }) {
             name="new_password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                <FormLabel className="text-xs font-semibold text-sessio-ink">
                   New Password
                 </FormLabel>
                 <FormControl>
                   <PasswordInput
                     data-testid="new-password-input"
                     placeholder="New Password"
-                    className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                    className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                     {...field}
                   />
                 </FormControl>
@@ -98,14 +98,14 @@ export function ResetPasswordPage({ token }: { token: string }) {
             name="confirm_password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold text-[#1e1b2e]">
+                <FormLabel className="text-xs font-semibold text-sessio-ink">
                   Confirm Password
                 </FormLabel>
                 <FormControl>
                   <PasswordInput
                     data-testid="confirm-password-input"
                     placeholder="Confirm Password"
-                    className="h-11 rounded-xl border-slate-300 bg-white text-[#1e1b2e] placeholder:text-slate-400 dark:bg-white"
+                    className="h-11 rounded-xl border-slate-300 bg-white text-sessio-ink placeholder:text-slate-400 dark:bg-white"
                     {...field}
                   />
                 </FormControl>
@@ -116,17 +116,17 @@ export function ResetPasswordPage({ token }: { token: string }) {
 
           <LoadingButton
             type="submit"
-            className="h-11 w-full rounded-xl bg-[#e8622a] text-sm font-semibold text-white hover:bg-[#d55520]"
+            className="w-full"
             loading={mutation.isPending}
           >
             Reset Password
           </LoadingButton>
 
-          <div className="text-center text-sm text-[#1e1b2e]">
+          <div className="text-center text-sm text-sessio-ink">
             Remember your password?{" "}
             <RouterLink
               to="/login"
-              className="font-medium text-[#4840a8] underline underline-offset-4"
+              className="font-medium text-sessio-secondary-strong underline underline-offset-4"
             >
               Log in
             </RouterLink>

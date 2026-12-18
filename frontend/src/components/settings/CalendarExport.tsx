@@ -106,7 +106,7 @@ export function CalendarExport({ userId: _userId }: { userId: string }) {
 
   return (
     <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
-      <p className="text-sm text-[#52525b]">
+      <p className="text-sm text-sessio-muted">
         Choisis un fichier calendrier (.ics) depuis ton répertoire local. Aucun
         compte externe n'est connecté et aucune donnée n'est envoyée à Sessio.
       </p>
@@ -122,17 +122,17 @@ export function CalendarExport({ userId: _userId }: { userId: string }) {
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={loading}
-        className="w-full rounded-xl bg-[#5a4fcf] p-3 text-sm font-bold text-white transition hover:bg-[#4840a8] disabled:opacity-50"
+        className="sessio-button sessio-button-secondary w-full"
       >
         {loading ? "Lecture du calendrier…" : "Importer le fichier .ics"}
       </button>
       {fileName && (
-        <p className="break-all text-xs font-semibold text-[#1e1b2e]">
+        <p className="break-all text-xs font-semibold text-sessio-ink">
           Fichier sélectionné : {fileName}
         </p>
       )}
       {events.length > 0 && (
-        <ul className="max-h-80 space-y-1.5 overflow-y-auto rounded-xl bg-[#f8f7fc] p-3 text-xs text-[#1e1b2e]">
+        <ul className="max-h-80 space-y-1.5 overflow-y-auto rounded-xl bg-[#f8f7fc] p-3 text-xs text-sessio-ink">
           {events.map((event, index) => (
             <li
               key={`${event.summary}-${event.dtstart}-${index}`}
@@ -141,7 +141,7 @@ export function CalendarExport({ userId: _userId }: { userId: string }) {
               <span className="min-w-0 break-words font-semibold">
                 {event.summary}
               </span>
-              <span className="break-all text-[#52525b]">
+              <span className="break-all text-sessio-muted">
                 {event.dtstart || "Horaire non précisé"}
               </span>
             </li>
@@ -149,7 +149,7 @@ export function CalendarExport({ userId: _userId }: { userId: string }) {
         </ul>
       )}
       {notice && (
-        <p role="status" className="text-sm text-[#4840a8]">
+        <p role="status" className="text-sm text-sessio-secondary-strong">
           {notice}
         </p>
       )}
@@ -158,7 +158,7 @@ export function CalendarExport({ userId: _userId }: { userId: string }) {
           {error}
         </p>
       )}
-      <p className="text-xs text-[#52525b]">
+      <p className="text-xs text-sessio-muted">
         Les événements sont affichés localement, sans synchronisation ni
         sauvegarde. Les dates sont celles du fichier importé.
       </p>

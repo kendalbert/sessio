@@ -37,6 +37,16 @@ test("Forgot Password link is visible", async ({ page }) => {
   ).toBeVisible()
 })
 
+test("Create account button keeps its text color on hover", async ({
+  page,
+}) => {
+  await page.goto("/login")
+  const link = page.getByRole("link", { name: "Créer un compte" })
+  await expect(link).toHaveCSS("color", "rgb(72, 64, 168)")
+  await link.hover()
+  await expect(link).toHaveCSS("color", "rgb(72, 64, 168)")
+})
+
 test("Log in with valid email and password ", async ({ page }) => {
   await page.goto("/login")
 

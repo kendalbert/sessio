@@ -12,11 +12,9 @@ import {
 
 const card = "overflow-hidden rounded-2xl border border-slate-200/80 bg-white"
 const field =
-  "mt-2 block w-full min-w-0 rounded-xl border border-slate-300 bg-white p-3 text-sm text-[#1e1b2e]"
-const primary =
-  "w-full rounded-xl bg-[#5a4fcf] p-3 text-sm font-bold text-white disabled:opacity-50"
-const secondary =
-  "w-full rounded-xl border border-[#8c84d8] bg-white p-3 text-sm font-bold text-[#4840a8] disabled:opacity-50"
+  "mt-2 block w-full min-w-0 rounded-xl border border-slate-300 bg-white p-3 text-sm text-sessio-ink"
+const primary = "sessio-button sessio-button-secondary w-full"
+const secondary = "sessio-button sessio-button-outline w-full"
 
 type Panel =
   | "main"
@@ -58,19 +56,19 @@ function MenuRow({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold text-[#1e1b2e] transition hover:bg-[#faf9ff] disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold text-sessio-ink transition hover:bg-[#faf9ff] disabled:cursor-not-allowed disabled:opacity-60"
     >
       <span>
         {children}
         {hint && (
-          <span className="mt-1 block text-xs font-normal text-[#52525b]">
+          <span className="mt-1 block text-xs font-normal text-sessio-muted">
             {hint}
           </span>
         )}
       </span>
       <ChevronRight
         aria-hidden="true"
-        className="h-4 w-4 shrink-0 text-[#71717a]"
+        className="h-4 w-4 shrink-0 text-sessio-subtle"
       />
     </button>
   )
@@ -107,7 +105,7 @@ function ProfileForm({
             className={field}
           />
         </label>
-        <p className="text-xs text-[#52525b]">
+        <p className="text-xs text-sessio-muted">
           30 caractères maximum. Ce nom peut être visible par les autres
           participants.
         </p>
@@ -123,7 +121,7 @@ function ProfileForm({
             className={field}
           />
         </label>
-        <p className="text-xs text-[#52525b]">
+        <p className="text-xs text-sessio-muted">
           Cette adresse sera utilisée pour tes prochaines connexions.
         </p>
         <button
@@ -209,7 +207,7 @@ function PasswordForm({ actions }: { actions: SettingsActions }) {
             type="checkbox"
             checked={show}
             onChange={(e) => setShow(e.target.checked)}
-            className="accent-[#5a4fcf]"
+            className="accent-sessio-secondary"
           />{" "}
           Afficher les mots de passe
         </label>
@@ -223,7 +221,7 @@ function PasswordForm({ actions }: { actions: SettingsActions }) {
             Choisis un mot de passe différent.
           </p>
         )}
-        <p className="text-xs text-[#52525b]">
+        <p className="text-xs text-sessio-muted">
           Entre 8 et 128 caractères. Le changement de mot de passe ne révoque
           pas encore les jetons de session déjà délivrés.
         </p>
@@ -284,7 +282,7 @@ function DeleteForm({
           <button
             type="submit"
             disabled={actions.busy || confirmation !== "SUPPRIMER"}
-            className="w-full rounded-xl bg-red-700 p-3 text-sm font-bold text-white disabled:opacity-50"
+            className="sessio-button sessio-button-danger w-full"
           >
             {actions.busy ? "Suppression…" : "Supprimer définitivement"}
           </button>
@@ -310,7 +308,7 @@ function FeedbackForm({ actions }: { actions: SettingsActions }) {
       }}
     >
       <fieldset disabled={actions.busy} className="space-y-4">
-        <p className="text-sm text-[#52525b]">
+        <p className="text-sm text-sessio-muted">
           Une idée ou un problème ? Transmets ton retour à l'équipe. N'inclus
           pas d'information médicale, personnelle ou confidentielle.
         </p>
@@ -377,10 +375,10 @@ function PreferencesForm({ userId }: { userId: string }) {
             setDuration(Number(e.target.value))
             setNotice("")
           }}
-          className="mt-3 block w-full accent-[#5a4fcf]"
+          className="mt-3 block w-full accent-sessio-secondary"
         />
       </label>
-      <p className="text-xs text-[#52525b]">
+      <p className="text-xs text-sessio-muted">
         Utilisée à la création des prochaines séances solo ou collectives. Tu
         pourras toujours modifier la durée avant de commencer. Ce réglage est
         conservé sur cet appareil uniquement.
@@ -389,7 +387,7 @@ function PreferencesForm({ userId }: { userId: string }) {
         Enregistrer
       </button>
       {notice && (
-        <p role="status" className="text-sm text-[#4840a8]">
+        <p role="status" className="text-sm text-sessio-secondary-strong">
           {notice}
         </p>
       )}
@@ -439,7 +437,7 @@ export function SettingsPage({
     else open(shown === "delete" ? "security" : "main")
   }
   return (
-    <div className="flex min-h-full w-full justify-center bg-[#f4f4f5] px-4 pt-6 pb-6 text-[#1e1b2e]">
+    <div className="flex min-h-full w-full justify-center bg-sessio-bg px-4 pt-6 pb-6 text-sessio-ink">
       <div className="flex w-full max-w-sm flex-col">
         <div className="flex items-center justify-between">
           <button
@@ -447,11 +445,11 @@ export function SettingsPage({
             onClick={back}
             disabled={actions.busy}
             aria-label="Retour"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ebe6f5] text-[#1e1b2e] transition hover:bg-[#ded7ee] disabled:opacity-50"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-sessio-secondary-soft text-sessio-ink transition hover:bg-[#ded7ee] disabled:opacity-50"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <span className="rounded-full bg-[#ebe6f5] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#5a4fcf]">
+          <span className="rounded-full bg-sessio-secondary-soft px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sessio-secondary">
             Profil
           </span>
         </div>
@@ -464,7 +462,7 @@ export function SettingsPage({
             {titles[shown]}
           </h1>
           {shown === "main" && (
-            <p className="mt-1 text-sm text-[#52525b]">
+            <p className="mt-1 text-sm text-sessio-muted">
               Gère ton compte et tes préférences.
             </p>
           )}
@@ -481,7 +479,7 @@ export function SettingsPage({
           {actions.message && (
             <p
               role="status"
-              className="rounded-xl bg-[#ece7f8] p-3 text-sm text-[#4840a8]"
+              className="rounded-xl bg-sessio-secondary-soft p-3 text-sm text-sessio-secondary-strong"
             >
               {actions.message}
             </p>
@@ -489,17 +487,17 @@ export function SettingsPage({
           {shown === "main" ? (
             <>
               <div className={`${card} flex items-center gap-3.5 p-3.5`}>
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ebe6f5] text-[#5a4fcf]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sessio-secondary-soft text-sessio-secondary">
                   <Camera className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
                   <p className="break-words text-sm font-bold">
                     {user?.full_name || user?.email || "Mon profil"}
                   </p>
-                  <p className="break-all text-xs text-[#52525b]">
+                  <p className="break-all text-xs text-sessio-muted">
                     {user?.full_name ? user.email : "Compte Sessio"}
                   </p>
-                  <p className="mt-1 text-xs text-[#71717a]">
+                  <p className="mt-1 text-xs text-sessio-subtle">
                     Photo de profil : à venir
                   </p>
                 </div>
@@ -569,7 +567,7 @@ export function SettingsPage({
                 type="button"
                 disabled={actions.busy}
                 onClick={onLogout}
-                className="mt-2 flex h-12 w-full items-center justify-center rounded-2xl border border-[#8c84d8] bg-transparent text-sm font-bold text-[#4840a8] transition hover:bg-[#eceaf8] disabled:opacity-50"
+                className={`${secondary} mt-2`}
               >
                 Se déconnecter
               </button>
@@ -592,7 +590,7 @@ export function SettingsPage({
                     type="button"
                     disabled={actions.busy}
                     onClick={() => open("delete")}
-                    className="w-full rounded-xl border border-red-200 bg-white p-3 text-sm font-bold text-red-800 disabled:opacity-50"
+                    className="sessio-button w-full border border-red-200 bg-white text-red-800 hover:bg-red-50"
                   >
                     Supprimer mon compte
                   </button>

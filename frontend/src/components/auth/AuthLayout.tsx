@@ -10,7 +10,7 @@ export function AuthLayout({
   children: ReactNode
 }) {
   return (
-    <main className="flex min-h-svh w-full justify-center bg-[#f4f4f5] px-4 pt-6 pb-10 text-[#1e1b2e]">
+    <main className="flex min-h-svh w-full justify-center bg-sessio-bg px-4 pt-6 pb-10 text-sessio-ink">
       <div className="flex w-full max-w-sm flex-col">
         <div className="mt-6 flex min-h-28 flex-col items-center justify-center">
           <img
@@ -22,7 +22,7 @@ export function AuthLayout({
         <h1 className="mt-6 text-left text-3xl font-bold tracking-tight">
           {title}
         </h1>
-        {subtitle && <p className="mt-1 text-sm text-[#52525b]">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-sm text-sessio-muted">{subtitle}</p>}
         {children}
       </div>
     </main>

@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { BottomNav } from "@/components/navigation/BottomNav"
 import { PageViewport } from "@/components/navigation/PageViewport"
 import type { PageId } from "@/components/navigation/tabs"
+import { useActiveRoom } from "@/hooks/useActiveRoom"
 import useAuth from "@/hooks/useAuth"
 import { useUsageReporting } from "@/hooks/useStatistics"
 import { ActivePausePage } from "@/pages/ActivePausePage"
@@ -15,7 +16,13 @@ import "@/components/navigation/sessio-navigation.css"
 export function AppPage() {
   const [activePage, setActivePage] = useState<PageId>("home")
   const { user, logout } = useAuth()
+  const session = useActiveRoom(user?.id)
+  const inSession = session.room !== null
   useUsageReporting(user?.id)
+
+  useEffect(() => {
+    if (inSession) setActivePage("active-pause")
+  }, [inSession])
   const firstName =
     user?.full_name?.trim().split(/\s+/)[0] || user?.email?.split("@")[0] || ""
 
@@ -27,10 +34,25 @@ export function AppPage() {
       ?.focus({ preventScroll: true })
   }
 
+  if (session.initializing) {
+    return (
+      <div className="sessio-shell">
+        <p
+          role="status"
+          className="flex flex-1 items-center justify-center text-sm text-sessio-muted"
+        >
+          Chargement…
+        </p>
+      </div>
+    )
+  }
+
+  const visiblePage: PageId = inSession ? "active-pause" : activePage
+
   return (
     <div className="sessio-shell">
       <PageViewport
-        activePage={activePage}
+        activePage={visiblePage}
         pages={{
           statistics: (
             <StatisticsPage key={user?.id ?? "pending"} userId={user?.id} />
@@ -50,20 +72,26 @@ export function AppPage() {
             />
           ),
           "active-pause": (
-            <ActivePausePage key={user?.id ?? "pending"} userId={user?.id} />
+            <ActivePausePage
+              key={user?.id ?? "pending"}
+              userId={user?.id}
+              session={session}
+            />
           ),
           settings: (
             <SettingsPage
               key={user?.id ?? "pending"}
               user={user}
-              active={activePage === "settings"}
+              active={visiblePage === "settings"}
               onHome={() => selectPage("home")}
               onLogout={logout}
             />
           ),
         }}
       />
-      <BottomNav activePage={activePage} onSelect={selectPage} />
+      {!inSession && (
+        <BottomNav activePage={activePage} onSelect={selectPage} />
+      )}
     </div>
   )
 }

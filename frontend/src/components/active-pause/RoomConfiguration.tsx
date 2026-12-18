@@ -20,15 +20,16 @@ const GOAL_OPTIONS: {
     value: "",
     label: "Sans préférence",
     borderClass: "border-slate-200",
-    textClass: "text-[#52525b]",
-    activeClass: "bg-[#ebe7f5] ring-2 ring-[#7567d8] text-[#1e1b2e]",
+    textClass: "text-sessio-muted",
+    activeClass:
+      "bg-sessio-secondary-soft ring-2 ring-sessio-accent text-sessio-ink",
   },
   {
     value: "mobility",
     label: "Mobilité",
     borderClass: "border-[#f3b69c]",
-    textClass: "text-[#e86238]",
-    activeClass: "bg-[#fbe4da] ring-2 ring-[#e86238]",
+    textClass: "text-sessio-primary",
+    activeClass: "bg-[#fbe4da] ring-2 ring-sessio-primary",
   },
   {
     value: "relaxation",
@@ -111,7 +112,7 @@ export function RoomConfiguration({
             step={1}
             value={duration}
             onChange={(e) => setDuration(Number(e.target.value))}
-            className="mt-3 w-full accent-[#8c84d8]"
+            className="mt-3 w-full accent-sessio-lilac"
           />
         </section>
         <section className={card}>
@@ -140,7 +141,7 @@ export function RoomConfiguration({
                 type="button"
                 aria-pressed={true}
                 onClick={() => setGoal(extraGoal)}
-                className="rounded-xl border border-[#c7c0f5] bg-[#ebe7fa] px-3 py-2.5 text-center text-xs font-bold text-[#5a4fcf] ring-2 ring-[#6d5dfc] transition"
+                className="rounded-xl border border-sessio-border bg-[#ebe7fa] px-3 py-2.5 text-center text-xs font-bold text-sessio-secondary ring-2 ring-[#6d5dfc] transition"
               >
                 {extraGoal}
               </button>
@@ -159,8 +160,8 @@ export function RoomConfiguration({
                   onClick={() => setPosture(opt.value)}
                   className={`h-11 rounded-xl px-3 text-xs font-bold transition ${
                     isSelected
-                      ? "bg-[#7567d8] text-white shadow-2xs"
-                      : "bg-[#ebe7f5] text-[#1e1b2e] hover:bg-[#e1dbf0]"
+                      ? "bg-sessio-accent text-white shadow-2xs"
+                      : "bg-sessio-secondary-soft text-sessio-ink hover:bg-[#e1dbf0]"
                   }`}
                 >
                   {opt.label}
@@ -172,7 +173,7 @@ export function RoomConfiguration({
                 type="button"
                 aria-pressed={true}
                 onClick={() => setPosture(extraPosture)}
-                className="h-11 rounded-xl bg-[#7567d8] px-3 text-xs font-bold text-white shadow-2xs transition"
+                className="h-11 rounded-xl bg-sessio-accent px-3 text-xs font-bold text-white shadow-2xs transition"
               >
                 {extraPosture}
               </button>
@@ -209,7 +210,7 @@ export function RoomConfiguration({
                   key={id}
                   type="button"
                   aria-pressed={checked}
-                  className={`rounded-full border px-3 py-2 text-xs font-semibold ${checked ? "border-[#5a4fcf] bg-[#5a4fcf] text-white" : "border-slate-300 bg-white"}`}
+                  className={`rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${checked ? "border-sessio-secondary bg-sessio-secondary text-white" : "border-slate-300 bg-white hover:bg-sessio-secondary-soft"}`}
                   onClick={() =>
                     setSelected((old) =>
                       checked ? old.filter((x) => x !== id) : [...old, id],
@@ -221,19 +222,19 @@ export function RoomConfiguration({
               )
             })}
           </div>
-          <p className="mt-3 text-xs text-[#52525b]">
+          <p className="mt-3 text-xs text-sessio-muted">
             Sélection manuelle. Scan caméra à intégrer ultérieurement.
           </p>
         </section>
         <button
           type="submit"
           disabled={!dirty || busy}
-          className="w-full rounded-xl bg-[#7567d8] p-3 text-sm font-bold text-white disabled:opacity-50"
+          className="sessio-button sessio-button-secondary w-full"
         >
           Enregistrer les paramètres
         </button>
         {dirty && (
-          <p className="text-xs font-medium text-[#52525b]">
+          <p className="text-xs font-medium text-sessio-muted">
             Enregistre tes modifications avant de démarrer.
           </p>
         )}
@@ -241,7 +242,7 @@ export function RoomConfiguration({
           type="button"
           disabled={dirty || busy}
           onClick={() => void onStart()}
-          className="w-full rounded-2xl bg-[#e86238] p-3 text-sm font-bold text-white disabled:opacity-50"
+          className="sessio-button sessio-button-primary w-full"
         >
           Commencer la séance
         </button>

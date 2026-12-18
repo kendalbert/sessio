@@ -33,18 +33,6 @@ const useAuth = () => {
     showErrorToast(translations[message] ?? message)
   }
 
-  const signUpMutation = useMutation({
-    mutationFn: (data: UserRegister) =>
-      UsersService.registerUser({ body: data }),
-    onSuccess: () => {
-      navigate({ to: "/login" })
-    },
-    onError: handleError.bind(showAuthError),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] })
-    },
-  })
-
   const login = async (data: AccessToken) => {
     const response = await LoginService.loginAccessToken({
       body: data,
@@ -61,6 +49,20 @@ const useAuth = () => {
       navigate({ to: "/app", replace: true })
     },
     onError: handleError.bind(showAuthError),
+  })
+
+  const signUpMutation = useMutation({
+    mutationFn: async (data: UserRegister) => {
+      await UsersService.registerUser({ body: data })
+      await login({ username: data.email, password: data.password })
+    },
+    onSuccess: () => {
+      navigate({ to: "/app", replace: true })
+    },
+    onError: handleError.bind(showAuthError),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] })
+    },
   })
 
   const logout = () => {
