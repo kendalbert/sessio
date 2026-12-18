@@ -14,7 +14,7 @@ INSERT INTO "user" (email, is_active, is_superuser, full_name, id, hashed_passwo
   ('mock2@example.com', true, false, 'Mock User 2', '00000000-0000-0000-0000-000000001389', '$argon2id$v=19$m=65536,t=3,p=4$pLB6VaeLjo6bTlkjG2Eisw$ABtsRCtirUZdxhtpApHHoLQmlnjU4DcqVXVOdBziN3I', '00000000-0000-0000-0000-0000000003e9', 10, '2026-01-02T12:00:00+00:00'),
   ('mock3@example.com', true, false, 'Mock User 3', '00000000-0000-0000-0000-00000000138a', '$argon2id$v=19$m=65536,t=3,p=4$pLB6VaeLjo6bTlkjG2Eisw$ABtsRCtirUZdxhtpApHHoLQmlnjU4DcqVXVOdBziN3I', '00000000-0000-0000-0000-0000000003ea', 20, '2026-01-03T12:00:00+00:00'),
   ('mock4@example.com', true, false, 'Mock User 4', '00000000-0000-0000-0000-00000000138b', '$argon2id$v=19$m=65536,t=3,p=4$pLB6VaeLjo6bTlkjG2Eisw$ABtsRCtirUZdxhtpApHHoLQmlnjU4DcqVXVOdBziN3I', '00000000-0000-0000-0000-0000000003eb', 30, '2026-01-04T12:00:00+00:00'),
-  ('mock5@example.com', true, false, 'Mock User 5', '00000000-0000-0000-0000-00000000138c', '$argon2id$v=19$m=65536,t=3,p=4$pLB6VaeLjo6bTlkjG2Eisw$ABtsRCtirUZdxhtpApHHoLQmlnjU4DcqVXVOdBziN3I', '00000000-0000-0000-0000-0000000003ec', 40, '2026-01-05T12:00:00+00:00')
+  ('mock5@example.com', true, false, 'Mock User 5', '00000000-0000-0000-0000-00000000138c', '$argon2id$v=19$m=65536,t=3,p=4$pLB6VaeLjo6bTlkjG2Eisw$ABtsRCtirUZdxhtpApHHoLQmlnjU4DcqVXVOdBziN3I', '00000000-0000-0000-0000-0000000003e9', 40, '2026-01-05T12:00:00+00:00')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO statistics (user_id, active_breaks_count, completed_exercises_count, average_usage_min, created_rooms_count, average_break_duration_min, physical_activity_hours, total_activity_seconds, total_break_seconds, total_usage_seconds, usage_sessions_count) VALUES
@@ -66,8 +66,8 @@ INSERT INTO unlocked_avatars (user_id, avatar_id) VALUES
   ('00000000-0000-0000-0000-00000000138a', '00000000-0000-0000-0000-0000000003ea'),
   ('00000000-0000-0000-0000-00000000138a', '00000000-0000-0000-0000-0000000003eb'),
   ('00000000-0000-0000-0000-00000000138b', '00000000-0000-0000-0000-0000000003eb'),
-  ('00000000-0000-0000-0000-00000000138b', '00000000-0000-0000-0000-0000000003ec'),
-  ('00000000-0000-0000-0000-00000000138c', '00000000-0000-0000-0000-0000000003ec'),
+  ('00000000-0000-0000-0000-00000000138b', '00000000-0000-0000-0000-0000000003e9'),
+  ('00000000-0000-0000-0000-00000000138c', '00000000-0000-0000-0000-0000000003e9'),
   ('00000000-0000-0000-0000-00000000138c', '00000000-0000-0000-0000-0000000003e8')
 ON CONFLICT DO NOTHING;
 
