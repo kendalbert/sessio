@@ -11,9 +11,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { settingsError } from "@/hooks/useSettings"
+import { getAccessToken } from "@/lib/auth"
 
-const smallButton =
-  "rounded-xl border border-[#c7c4e8] bg-white px-3 py-2 text-xs font-bold text-[#4840a8] disabled:opacity-50"
+const smallButton = "sessio-button sessio-button-outline sessio-button-sm py-2"
 
 export function NotificationBell({ userId }: { userId: string | undefined }) {
   const queryClient = useQueryClient()
@@ -36,7 +36,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
   const unread = entries.filter((entry) => !entry.is_read).length
 
   const markRead = async (id: string) => {
-    const token = localStorage.getItem("access_token")
+    const token = getAccessToken()
     if (!userId || !token || lock.current) return
     lock.current = true
     setBusy(true)
@@ -45,7 +45,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
       await NotificationsService.updateNotification({
         body: { notification_id: id, is_read: true },
       })
-      if (localStorage.getItem("access_token") !== token) return
+      if (getAccessToken() !== token) return
       // Reflect the confirmed server mutation immediately, even if refresh fails.
       queryClient.setQueryData<typeof query.data>(key, (old) =>
         old?.map((entry) =>
@@ -54,8 +54,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
       )
       await queryClient.invalidateQueries({ queryKey: key })
     } catch (e) {
-      if (localStorage.getItem("access_token") === token)
-        setError(settingsError(e))
+      if (getAccessToken() === token) setError(settingsError(e))
     } finally {
       lock.current = false
       setBusy(false)
@@ -82,20 +81,20 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
           data-ready={
             userId && !query.isPending && !query.isFetching ? "true" : "false"
           }
-          className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#fbe4ee] text-[#1e1b2e] disabled:opacity-50"
+          className="relative flex h-11 w-11 items-center justify-center rounded-full bg-sessio-pink-soft text-sessio-ink disabled:opacity-50"
         >
           <Bell aria-hidden="true" className="h-5 w-5" />
           {unread > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#5a4fcf] px-1 text-[10px] font-bold text-white"
+              className="absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-sessio-secondary px-1 text-[10px] font-bold text-white"
             >
               {unread > 99 ? "99+" : unread}
             </span>
           )}
         </button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl bg-[#f4f4f5] text-[#1e1b2e]">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl bg-sessio-bg text-sessio-ink">
         <DialogHeader>
           <DialogTitle>Notifications</DialogTitle>
           <DialogDescription>
@@ -140,11 +139,11 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
           {entries.map((entry) => (
             <article
               key={entry.id}
-              className={`rounded-2xl border p-4 ${entry.is_read ? "border-slate-200 bg-white" : "border-[#c7c4e8] bg-[#ece7f8]"}`}
+              className={`rounded-2xl border p-4 ${entry.is_read ? "border-slate-200 bg-white" : "border-sessio-border bg-sessio-secondary-soft"}`}
             >
               <h3 className="break-words text-sm font-bold">{entry.title}</h3>
               <p className="mt-1 break-words text-sm">{entry.message}</p>
-              <p className="mt-2 text-xs text-[#52525b]">
+              <p className="mt-2 text-xs text-sessio-muted">
                 {new Date(entry.created_at).toLocaleString("fr-FR")}
               </p>
               {!entry.is_read && (
@@ -159,7 +158,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
               )}
             </article>
           ))}
-          <p className="text-xs text-[#52525b]">
+          <p className="text-xs text-sessio-muted">
             Les messages internes ne sont pas encore conservés après un
             redémarrage du serveur.
           </p>

@@ -40,11 +40,7 @@ def make_room(
 
 def catalog(db: Session) -> str:
     goal = uuid.uuid4().hex[:20]
-    db.add(
-        Movement(
-            name="Test movement", duration_seconds=30, goal=goal, is_validated=True
-        )
-    )
+    db.add(Movement(name="Test movement", duration_seconds=30, goal=goal))
     db.commit()
     return goal
 

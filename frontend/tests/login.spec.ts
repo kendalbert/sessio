@@ -37,6 +37,16 @@ test("Forgot Password link is visible", async ({ page }) => {
   ).toBeVisible()
 })
 
+test("Create account button keeps its text color on hover", async ({
+  page,
+}) => {
+  await page.goto("/login")
+  const link = page.getByRole("link", { name: "Créer un compte" })
+  await expect(link).toHaveCSS("color", "rgb(72, 64, 168)")
+  await link.hover()
+  await expect(link).toHaveCSS("color", "rgb(72, 64, 168)")
+})
+
 test("Log in with valid email and password ", async ({ page }) => {
   await page.goto("/login")
 
@@ -109,18 +119,28 @@ test("Logged-out user cannot access protected routes", async ({ page }) => {
   await page.getByRole("button", { name: "Se déconnecter" }).click()
   await page.waitForURL("/login")
 
-  await page.goto("/settings")
+  await page.goto("/app")
   await page.waitForURL("/login")
 })
 
 test("Redirects to /login when token is wrong", async ({ page }) => {
-  await page.goto("/settings")
+  await page.goto("/login")
   await page.evaluate(() => {
     localStorage.setItem("access_token", "invalid_token")
   })
-  await page.goto("/settings")
+  await page.goto("/app")
   await page.waitForURL("/login")
   await expect(page).toHaveURL("/login")
+})
+
+test("Authenticated user is redirected from root to /app", async ({ page }) => {
+  await page.goto("/login")
+  await fillForm(page, firstSuperuser, firstSuperuserPassword)
+  await page.getByRole("button", { name: "Se connecter" }).click()
+  await page.waitForURL("/app")
+  await page.goto("/")
+  await page.waitForURL("/app")
+  await expect(page).toHaveURL(/\/app$/)
 })
 
 test("Welcome is the anonymous entry point", async ({ page }) => {

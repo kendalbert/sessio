@@ -2,16 +2,18 @@ import { ArrowRight, ChevronRight, Copy, Share2, Users } from "lucide-react"
 import { useState } from "react"
 import { RoomConfiguration } from "@/components/active-pause/RoomConfiguration"
 import { RunningRoom } from "@/components/active-pause/RunningRoom"
-import { PaIcon } from "@/components/Common/PaIcon"
-import { useActiveRoom } from "@/hooks/useActiveRoom"
+import { PaIcon } from "@/components/shared/PaIcon"
+import type { ActiveRoomSession } from "@/hooks/useActiveRoom"
 
-const primary =
-  "flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#e86238] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#d6542c] disabled:opacity-50"
-const secondary =
-  "w-full rounded-2xl border border-slate-200 bg-white p-3 text-sm font-bold text-[#1e1b2e] disabled:opacity-50"
+const primary = "sessio-button sessio-button-primary h-12 w-full px-5 shadow-sm"
 
-export function ActivePausePage({ userId }: { userId: string | undefined }) {
-  const session = useActiveRoom(userId)
+export function ActivePausePage({
+  userId,
+  session,
+}: {
+  userId: string | undefined
+  session: ActiveRoomSession
+}) {
   const { room, summary, busy, error, syncError, mode } = session
   const [code, setCode] = useState("")
   const [shareMessage, setShareMessage] = useState("")
@@ -43,8 +45,8 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
     }
   }
   return (
-    <div className="flex min-h-full w-full justify-center bg-[#f4f4f5] px-4 pt-6 pb-6 text-[#1e1b2e]">
-      <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex min-h-full w-full justify-center bg-sessio-bg px-4 pt-4 pb-4 text-sessio-ink">
+      <div className="flex w-full max-w-sm flex-col gap-3">
         {error && (
           <p
             role="alert"
@@ -63,24 +65,42 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
         )}
         {room ? (
           <>
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#f8d7e6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b8326a]">
-                {mode === "solo" ? "Mode solo" : "Mode collectif"}
-              </span>
-              <span className="text-xs font-semibold text-[#52525b]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <button
+                  type="button"
+                  className="sessio-button sessio-button-neutral min-h-0 shrink-0 px-3 py-1.5 text-xs"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      room.status !== "running" ||
+                      window.confirm("Quitter la séance en cours ?")
+                    )
+                      void session.leave()
+                  }}
+                >
+                  Quitter
+                </button>
+                <span className="rounded-full bg-[#f8d7e6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b8326a]">
+                  {mode === "solo" ? "Mode solo" : "Mode collectif"}
+                </span>
+              </div>
+              <span className="text-xs font-semibold text-sessio-muted">
                 {room.status === "waiting" ? "En attente" : "Séance en cours"}
               </span>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight">
-              {mode === "solo" ? "Pause active" : `Salle ${room.code}`}
+              {mode === "solo" || room.status !== "waiting"
+                ? "Pause active"
+                : `Salle ${room.code}`}
             </h1>
-            {mode === "group" && (
-              <section className="rounded-2xl bg-[#ece7f8] p-3.5">
+            {mode === "group" && room.status === "waiting" && (
+              <section className="rounded-2xl bg-sessio-secondary-soft p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase">
                     Code à partager
                   </span>
-                  <div className="flex items-center gap-2 rounded-xl bg-[#f7b5d1] px-3 py-2">
+                  <div className="flex items-center gap-2 rounded-xl bg-sessio-pink px-3 py-2">
                     <span className="font-extrabold tracking-widest">
                       {room.code}
                     </span>
@@ -107,36 +127,40 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
                 )}
               </section>
             )}
-            <section>
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-[#71717a]">
-                Participants ({room.participant_count})
-              </h2>
-              <div className="space-y-2 rounded-3xl bg-[#7567d8] p-3.5">
-                {room.participants.map((p) => (
-                  <div
-                    key={p.user_id}
-                    className="flex items-center gap-3 rounded-2xl bg-white p-3"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7d9e8] font-bold">
-                      {p.full_name?.trim().slice(0, 1).toUpperCase() || "?"}
+            {mode === "group" && room.status === "waiting" && (
+              <section>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-sessio-subtle">
+                  Participants ({room.participant_count})
+                </h2>
+                <div className="space-y-2 rounded-3xl bg-sessio-accent p-3.5">
+                  {room.participants.map((p) => (
+                    <div
+                      key={p.user_id}
+                      className="flex items-center gap-3 rounded-2xl bg-white p-3"
+                    >
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7d9e8] font-bold">
+                        {p.full_name?.trim().slice(0, 1).toUpperCase() || "?"}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-bold">
+                          {p.full_name || "Participant"}
+                        </p>
+                        <p className="text-xs text-sessio-secondary">
+                          {[
+                            p.user_id === userId ? "Moi" : "",
+                            p.user_id === room.host_user_id
+                              ? "Organisateur"
+                              : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "Membre"}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="break-words text-sm font-bold">
-                        {p.full_name || "Participant"}
-                      </p>
-                      <p className="text-xs text-[#5a4fcf]">
-                        {[
-                          p.user_id === userId ? "Moi" : "",
-                          p.user_id === room.host_user_id ? "Organisateur" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") || "Membre"}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </section>
+            )}
             {room.status === "waiting" ? (
               isHost ? (
                 <RoomConfiguration
@@ -152,7 +176,7 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
                   <p className="mt-2">
                     Durée : {room.session_duration_min} min
                   </p>
-                  <p className="mt-2 text-[#52525b]">
+                  <p className="mt-2 text-sessio-muted">
                     En attente du lancement par l’organisateur.
                   </p>
                 </section>
@@ -162,39 +186,20 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
                 room={room}
                 busy={busy}
                 isHost={isHost}
+                showNames={mode === "group"}
                 onSkip={session.skip}
               />
             )}
-            <button
-              type="button"
-              className={secondary}
-              disabled={busy}
-              onClick={() => {
-                if (
-                  room.status !== "running" ||
-                  window.confirm("Quitter la séance en cours ?")
-                )
-                  void session.leave()
-              }}
-            >
-              {isHost && mode === "group"
-                ? "Fermer la salle"
-                : "Quitter la séance"}
-            </button>
-            <p className="text-xs text-[#52525b]">
-              Synchronisation automatique toutes les 2 secondes environ pendant
-              la séance ou l’attente.
-            </p>
           </>
         ) : summary ? (
           <>
             <h1 className="text-3xl font-extrabold">Bilan de la pause</h1>
-            <section className="space-y-3 rounded-3xl bg-[#ece7f8] p-5">
+            <section className="space-y-3 rounded-3xl bg-sessio-secondary-soft p-5">
               <div className="text-center">
-                <p className="flex items-center justify-center gap-2 text-4xl font-extrabold text-[#5a4fcf]">
+                <p className="flex items-center justify-center gap-2 text-4xl font-extrabold text-sessio-secondary">
                   <PaIcon className="h-8 w-8" />+{summary.points_earned} PA
                 </p>
-                <p className="mt-1 text-xs text-[#52525b]">
+                <p className="mt-1 text-xs text-sessio-muted">
                   Points gagnés pendant cette séance
                 </p>
               </div>
@@ -262,7 +267,7 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
             >
               Sessio en solo <ArrowRight className="h-4 w-4" />
             </button>
-            <section className="rounded-3xl bg-[#e86238] p-3 shadow-sm">
+            <section className="rounded-3xl bg-sessio-primary p-3 shadow-sm">
               <h2 className="py-2 text-center text-sm font-bold text-white">
                 Sessio en groupe
               </h2>
@@ -273,7 +278,7 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
                   setShareMessage("")
                   void session.create("group")
                 }}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-left disabled:opacity-50"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-left transition-colors hover:bg-slate-50 disabled:opacity-50"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#dcd7f2]">
@@ -281,7 +286,7 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
                   </div>
                   <div>
                     <p className="text-sm font-bold">Créer une salle</p>
-                    <p className="text-xs text-[#52525b]">
+                    <p className="text-xs text-sessio-muted">
                       Préparer une séance à plusieurs
                     </p>
                   </div>
@@ -313,28 +318,17 @@ export function ActivePausePage({ userId }: { userId: string | undefined }) {
                     setCode(e.target.value.replace(/\D/g, "").slice(0, 4))
                   }
                   placeholder="0000"
-                  className="mt-3 w-36 border-b-2 border-[#a19bb5] bg-transparent py-2 text-center text-xl font-bold tracking-[0.3em] focus:border-[#e86238] focus:outline-none"
+                  className="mt-3 w-36 border-b-2 border-[#a19bb5] bg-transparent py-2 text-center text-xl font-bold tracking-[0.3em] focus:border-sessio-primary focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={busy || !userId || code.length !== 4}
-                  className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#f7b5d1] px-4 text-sm font-bold disabled:opacity-50"
+                  className="sessio-button sessio-button-pink mt-5 w-full"
                 >
                   Rejoindre une salle <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
             </section>
-            <button
-              type="button"
-              disabled={busy || !userId}
-              className={secondary}
-              onClick={() => {
-                setShareMessage("")
-                void session.resume()
-              }}
-            >
-              Reprendre ma salle
-            </button>
             {busy && (
               <p role="status" className="text-center text-sm">
                 Connexion au serveur…

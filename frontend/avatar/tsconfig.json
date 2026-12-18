@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": false,
+    "noCheck": false,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": {},
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"]
+}

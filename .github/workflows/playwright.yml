@@ -46,11 +46,6 @@ jobs:
     if: ${{ needs.changes.outputs.changed == 'true' }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        shardIndex: [1, 2, 3, 4]
-        shardTotal: [4]
-      fail-fast: false
     steps:
     - uses: actions/checkout@v7.0.1
       with:
@@ -70,31 +65,69 @@ jobs:
       uses: astral-sh/setup-uv@v10.4.0
       with:
         version: "latest-known"
+        enable-cache: true
+        cache-dependency-glob: |
+          uv.lock
+          backend/pyproject.toml
+          pyproject.toml
     - run: uv sync
       working-directory: backend
     - run: bun ci
       working-directory: frontend
     - run: bash scripts/generate-client.sh
-    - run: docker compose build
-    - run: docker compose down -v --remove-orphans
-    - run: docker compose run --rm backend bash scripts/prestart.sh
+    - run: bun run --filter frontend build
+    - run: docker compose up -d --wait db mailpit
+    - name: Run migrations and seed data
+      working-directory: backend
+      run: uv run bash scripts/prestart.sh
+    - name: Start backend
+      working-directory: backend
+      run: |
+        nohup uv run fastapi run --host 0.0.0.0 --port 8000 --workers 1 > /tmp/backend.log 2>&1 &
+        echo $! > /tmp/backend.pid
+        for attempt in $(seq 1 30); do
+          if curl -fsS http://localhost:8000/api/v1/utils/health-check/; then
+            exit 0
+          fi
+          sleep 1
+        done
+        cat /tmp/backend.log
+        exit 1
     - name: Run Playwright tests
-      run: docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
-    - run: docker compose down -v --remove-orphans
+      run: |
+        docker run --rm --network host --ipc host \
+          --volume "${{ github.workspace }}:/work" \
+          --workdir /work/frontend \
+          --env CI=true \
+          --env PLAYWRIGHT_BASE_URL=http://localhost:8000 \
+          --env VITE_API_URL=http://localhost:8000 \
+          --env MAILPIT_HOST=http://localhost:8025 \
+          mcr.microsoft.com/playwright:v1.65.1-noble \
+          ../node_modules/.bin/playwright test --fail-on-flaky-tests --trace=retain-on-failure --workers=4
     - name: Upload blob report to GitHub Actions Artifacts
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: blob-report-${{ matrix.shardIndex }}
+        name: blob-report-1
         path: frontend/blob-report
         include-hidden-files: true
         retention-days: 1
+    - name: Show backend logs on failure
+      if: failure()
+      run: cat /tmp/backend.log || true
+    - name: Stop services
+      if: always()
+      run: |
+        if [ -f /tmp/backend.pid ]; then
+          kill "$(cat /tmp/backend.pid)" || true
+        fi
+        docker compose down -v --remove-orphans
 
   merge-playwright-reports:
     needs:
       - test-playwright
       - changes
-    # Merge reports after playwright-tests, even if some shards have failed
+    # Merge reports after playwright-tests, even if tests failed
     if: ${{ !cancelled() && needs.changes.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

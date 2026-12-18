@@ -1,88 +1,22 @@
-import { Check, RefreshCw, ShoppingBag } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { Check, Lock, RefreshCw } from "lucide-react"
+import { useState } from "react"
 import type { Avatar } from "@/client"
+import { AnimatedAvatar } from "@/components/avatar/AnimatedAvatar"
+import { AvatarPortrait } from "@/components/avatar/AvatarPortrait"
 import { DisabilityEditor } from "@/components/avatar/DisabilityEditor"
-import { PaIcon } from "@/components/Common/PaIcon"
+import { PaIcon } from "@/components/shared/PaIcon"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { isValidAvatar, useAvatars } from "@/hooks/useAvatars"
+import { resolveAvatarTextureUrl } from "@/lib/avatarSprites"
+import { MONTEE_DE_GENOUX_ANIMATION } from "@/lib/movementAnimations"
 
-const DEFAULT_AVATAR_ID = "00000000-0000-0000-0000-000000000000"
-const primaryButton =
-  "rounded-xl bg-[#5a4fcf] px-3 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-const secondaryButton =
-  "rounded-xl border border-[#c7c4e8] bg-white px-3 py-2.5 text-xs font-bold text-[#4840a8] disabled:cursor-not-allowed disabled:opacity-50"
-
-function imageSource(avatar: Avatar) {
-  const url = avatar.texture_url.trim()
-  if (/^data:image\/(svg\+xml|png|jpeg|webp|gif)[;,]/i.test(url)) return url
-  // Only actual local image paths or HTTPS URLs, never the seed's example.com placeholders.
-  if (url.startsWith("/") && !url.startsWith("//") && !url.includes("\\"))
-    return url
-  try {
-    const parsed = new URL(url)
-    if (
-      parsed.protocol === "https:" &&
-      !/(^|\.)example\.(com|org|net)$/i.test(parsed.hostname)
-    )
-      return url
-  } catch {
-    /* seed values are not real image URLs */
-  }
-  return avatar.id === DEFAULT_AVATAR_ID
-    ? "/assets/images/basique.svg"
-    : undefined
-}
-
-function AvatarImage({
-  avatar,
-  large = false,
-}: {
-  avatar: Avatar
-  large?: boolean
-}) {
-  const [failed, setFailed] = useState(false)
-  const src = imageSource(avatar)
-  return (
-    <div
-      className={`flex shrink-0 items-center justify-center rounded-2xl bg-[#f4f4f5] ${large ? "h-36 w-36" : "h-20 w-20"}`}
-    >
-      {src && !failed ? (
-        <img
-          src={src}
-          alt={avatar.name}
-          referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
-          className="h-full w-full object-contain p-2"
-        />
-      ) : (
-        <span className="px-2 text-center text-xs text-[#71717a]">
-          Visuel à venir
-        </span>
-      )}
-    </div>
-  )
-}
-
-function AvatarRow({
-  avatar,
-  children,
-}: {
-  avatar: Avatar
-  children: ReactNode
-}) {
-  return (
-    <li className="flex items-center gap-3 rounded-2xl bg-white p-3">
-      <AvatarImage key={avatar.texture_url} avatar={avatar} />
-      <div className="min-w-0 flex-1">
-        <p className="break-words text-sm font-bold">{avatar.name}</p>
-        {avatar.description && (
-          <p className="mt-1 break-words text-xs text-[#52525b]">
-            {avatar.description}
-          </p>
-        )}
-        <div className="mt-2 flex flex-wrap items-center gap-2">{children}</div>
-      </div>
-    </li>
-  )
+function priceLabel(price: number) {
+  return price === 0 ? "Gratuit" : `${price.toLocaleString("fr-FR")} PA`
 }
 
 export function AvatarPage({
@@ -116,6 +50,9 @@ export function AvatarPage({
   const equipped =
     owned.find((avatar) => avatar.id === currentAvatarId) ??
     validCatalog.find((avatar) => avatar.id === currentAvatarId)
+  const equippedTexture = equipped
+    ? resolveAvatarTextureUrl(equipped.texture_url)
+    : null
   const balance = coins.data?.action_points
   const loading = catalog.isFetching || inventory.isFetching || coins.isFetching
   const failed = catalog.isError || inventory.isError || coins.isError
@@ -131,32 +68,53 @@ export function AvatarPage({
       Number(b.id === currentAvatarId) - Number(a.id === currentAvatarId) ||
       a.name.localeCompare(b.name, "fr"),
   )
+  const gridAvatars = [...ownedSorted, ...available]
+  const selected = confirmId
+    ? validCatalog.find((avatar) => avatar.id === confirmId)
+    : undefined
+  const selectedAffordable =
+    !!selected && balance !== undefined && balance >= selected.price
+  const missingPoints =
+    selected && balance !== undefined && selected.price > balance
+      ? selected.price - balance
+      : 0
 
   return (
     <div
       data-testid="sessio-avatar"
       data-ready={ready}
-      className="flex min-h-full w-full justify-center bg-[#f4f4f5] px-4 pt-6 pb-6 text-[#1e1b2e]"
+      className="flex min-h-full w-full justify-center bg-[#f4f4f5] px-4 pt-4 pb-6 text-[#1e1b2e]"
     >
-      <div className="flex w-full max-w-sm flex-col gap-5">
-        <header className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Avatar</h1>
-            <p className="mt-1 text-sm text-[#52525b]">
-              Personnalise ton compagnon avec tes points actifs.
-            </p>
+      <div className="flex w-full max-w-sm flex-col gap-4">
+        <header className="flex flex-col gap-3">
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              aria-label="Actualiser les avatars et le solde"
+              disabled={!userId || busy || loading}
+              onClick={() => void refresh()}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ece7f8] text-[#5a4fcf] disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin motion-reduce:animate-none" : ""}`}
+              />
+            </button>
+            <div className="flex items-center gap-2 rounded-full bg-[#f7b5d1] px-4 py-2 text-[#1e1b2e]">
+              <PaIcon className="h-5 w-5" />
+              <div className="leading-tight">
+                <span className="block text-sm font-extrabold tabular-nums">
+                  {balance === undefined
+                    ? "— PA"
+                    : `${balance.toLocaleString("fr-FR")} PA`}
+                </span>
+                <span className="block text-[10px] font-semibold text-[#1e1b2e]/70">
+                  Monnaie
+                </span>
+              </div>
+              <span className="sr-only">Solde de points actifs</span>
+            </div>
           </div>
-          <button
-            type="button"
-            aria-label="Actualiser les avatars et le solde"
-            disabled={!userId || busy || loading}
-            onClick={() => void refresh()}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ece7f8] text-[#5a4fcf] disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-5 w-5 ${loading ? "animate-spin motion-reduce:animate-none" : ""}`}
-            />
-          </button>
+          <h1 className="text-4xl font-extrabold tracking-tight">Mon Avatar</h1>
         </header>
         {failed && (
           <p
@@ -195,164 +153,198 @@ export function AvatarPage({
         )}
         <section
           aria-label="Mon avatar"
-          className="rounded-3xl bg-[#ece7f8] p-5"
+          className="relative min-h-[190px] overflow-hidden rounded-3xl bg-[#8c84d8] p-5 text-white"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-[#4840a8]">Mon avatar</h2>
-
-            <div className="flex items-center gap-1.5 rounded-full bg-[#f7b5d1] px-3 py-2 text-sm font-extrabold tabular-nums text-[#1e1b2e]">
-              <span className="sr-only">Solde de points actifs :</span>
-              <PaIcon />
-              {balance === undefined ? "— PA" : `${balance} PA`}
-            </div>
-          </div>
-          <div className="mt-4 flex flex-col items-center gap-2 text-center">
+          <div className="relative z-10 flex max-w-[64%] flex-col items-start gap-2">
             {equipped ? (
               <>
-                <AvatarImage
-                  key={`${equipped.id}:${equipped.texture_url}`}
-                  avatar={equipped}
-                  large
-                />
-                <p className="text-lg font-extrabold">{equipped.name}</p>
-                <span className="flex items-center gap-1 text-xs font-bold text-[#4840a8]">
-                  <Check className="h-4 w-4" /> Équipé
-                </span>
+                <h2 className="break-words text-3xl font-extrabold leading-tight tracking-tight text-white">
+                  {equipped.name}
+                </h2>
+                <p className="flex items-center gap-1 text-sm font-semibold text-white/85">
+                  <Check className="h-4 w-4" aria-hidden="true" /> Équipé
+                </p>
+                <div className="mt-2">
+                  <DisabilityEditor userId={userId} />
+                </div>
               </>
             ) : (
-              <p className="py-8 text-sm text-[#52525b]">
+              <p className="py-6 text-sm text-white/85">
                 {loading || !userId
                   ? "Chargement de ton avatar…"
                   : "Avatar équipé indisponible."}
               </p>
             )}
           </div>
-          <DisabilityEditor userId={userId} />
-        </section>
-        <section aria-label="Mon inventaire">
-          <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#52525b]">
-            Mon inventaire {inventory.data && `· ${owned.length}`}
-          </h2>
-          {!inventory.data ? (
-            <p className="rounded-2xl bg-white p-4 text-sm text-[#52525b]">
-              {inventory.isError
-                ? "Inventaire indisponible."
-                : "Chargement de l'inventaire…"}
-            </p>
-          ) : owned.length === 0 ? (
-            <p className="rounded-2xl bg-white p-4 text-sm text-[#52525b]">
-              Aucun avatar dans ton inventaire.
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2.5">
-              {ownedSorted.map((avatar) => (
-                <AvatarRow key={avatar.id} avatar={avatar}>
-                  {avatar.id === currentAvatarId ? (
-                    <span className="flex items-center gap-1 text-xs font-bold text-[#4840a8]">
-                      <Check className="h-4 w-4" /> Équipé
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={controlsDisabled}
-                      onClick={() => {
-                        setConfirmId(null)
-                        void equip(avatar)
-                      }}
-                      className={primaryButton}
-                    >
-                      Équiper
-                    </button>
-                  )}
-                </AvatarRow>
-              ))}
-            </ul>
+          {equipped && equippedTexture && (
+            <div className="absolute top-1/2 right-[-18px] h-44 w-44 -translate-y-1/2 overflow-hidden rounded-full border border-[#5a4fcf] bg-white">
+              <AnimatedAvatar
+                key={`${equipped.id}:${equippedTexture}`}
+                textureUrl={equippedTexture}
+                animation={MONTEE_DE_GENOUX_ANIMATION}
+                className="block h-full w-full"
+              />
+            </div>
           )}
         </section>
-        <section aria-label="Boutique">
-          <h2 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#52525b]">
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" /> Boutique
-          </h2>
+        <section aria-label="Choisir un avatar" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-2xl font-extrabold tracking-tight">
+              Choisir un avatar
+            </h2>
+            {catalog.data && inventory.data && (
+              <span className="shrink-0 rounded-full bg-[#ece7f8] px-3 py-1 text-[11px] font-bold text-[#4840a8]">
+                {owned.length} sur {validCatalog.length} débloqués
+              </span>
+            )}
+          </div>
           {!catalog.data || !inventory.data ? (
             <p className="rounded-2xl bg-white p-4 text-sm text-[#52525b]">
-              {failed ? "Boutique indisponible." : "Chargement de la boutique…"}
+              {failed ? "Avatars indisponibles." : "Chargement des avatars…"}
             </p>
-          ) : available.length === 0 ? (
+          ) : gridAvatars.length === 0 ? (
             <p className="rounded-2xl bg-white p-4 text-sm text-[#52525b]">
-              Tu possèdes tous les avatars du catalogue.
+              Aucun avatar disponible dans le catalogue.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2.5">
-              {available.map((avatar) => {
-                const affordable =
-                  balance !== undefined &&
-                  avatar.price >= 0 &&
-                  balance >= avatar.price
-                return (
-                  <AvatarRow key={avatar.id} avatar={avatar}>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#ece7f8] px-2 py-1 text-xs font-bold tabular-nums text-[#4840a8]">
-                      {avatar.price === 0 ? (
-                        "Gratuit"
-                      ) : (
-                        <>
-                          <PaIcon className="h-3.5 w-3.5" />
-                          {avatar.price} PA
-                        </>
-                      )}
-                    </span>
-                    {confirmId === avatar.id ? (
-                      <div className="w-full rounded-xl bg-[#f4f4f5] p-2.5">
-                        <p className="text-xs font-medium">
-                          {avatar.price === 0
-                            ? "Débloquer cet avatar ?"
-                            : `Confirmer l'achat pour ${avatar.price} PA ?`}
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            disabled={controlsDisabled || !affordable}
-                            className={primaryButton}
-                            onClick={async () => {
-                              if (await purchase(avatar)) setConfirmId(null)
-                            }}
-                          >
-                            Confirmer
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            className={secondaryButton}
-                            onClick={() => setConfirmId(null)}
-                          >
-                            Annuler
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
+            <ul className="grid grid-cols-3 gap-2.5">
+              {gridAvatars.map(
+                (avatar: Avatar & { id: string; price: number }) => {
+                  const isOwned = ownedIds.has(avatar.id)
+                  const isEquipped = avatar.id === currentAvatarId
+                  const affordable =
+                    balance !== undefined && balance >= avatar.price
+                  const textureUrl = resolveAvatarTextureUrl(avatar.texture_url)
+                  return (
+                    <li key={avatar.id} className="min-w-0">
                       <button
                         type="button"
-                        disabled={controlsDisabled || !affordable}
-                        className={primaryButton}
-                        onClick={() => setConfirmId(avatar.id)}
+                        aria-label={
+                          isEquipped
+                            ? `${avatar.name}, équipé`
+                            : isOwned
+                              ? `Équiper ${avatar.name}`
+                              : `Acheter ${avatar.name}, ${priceLabel(avatar.price)}`
+                        }
+                        aria-pressed={isOwned ? isEquipped : undefined}
+                        disabled={controlsDisabled || isEquipped}
+                        onClick={() => {
+                          if (isOwned) {
+                            if (!isEquipped) {
+                              setConfirmId(null)
+                              void equip(avatar)
+                            }
+                          } else {
+                            setConfirmId(avatar.id)
+                          }
+                        }}
+                        className={`relative flex w-full min-w-0 flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition disabled:cursor-default ${
+                          isEquipped
+                            ? "border-[#5a4fcf] bg-[#f0edff] ring-1 ring-[#5a4fcf]"
+                            : isOwned
+                              ? "border-[#c7c4e8] bg-white hover:bg-[#f7f4ff]"
+                              : "border-slate-200 bg-white hover:bg-[#f7f6fb]"
+                        } ${!isOwned && !affordable ? "opacity-60" : ""}`}
                       >
-                        {avatar.price === 0 ? "Débloquer" : "Acheter"}
+                        {isEquipped && (
+                          <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#5a4fcf] text-white">
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                          </span>
+                        )}
+                        {!isOwned && (
+                          <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#fbe4ee] text-[#b8326a]">
+                            <Lock className="h-3 w-3" aria-hidden="true" />
+                          </span>
+                        )}
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ece7f8]">
+                          {textureUrl ? (
+                            <AvatarPortrait
+                              key={textureUrl}
+                              textureUrl={textureUrl}
+                              className="h-12 w-12"
+                            />
+                          ) : (
+                            <span className="text-xs text-[#52525b]">?</span>
+                          )}
+                        </span>
+                        <span className="max-w-full truncate text-sm font-bold">
+                          {avatar.name}
+                        </span>
+                        <span className="flex items-center gap-1 text-[11px] font-semibold text-[#52525b]">
+                          {isEquipped ? (
+                            "Équipé"
+                          ) : isOwned ? (
+                            "Disponible"
+                          ) : avatar.price === 0 ? (
+                            "Gratuit"
+                          ) : (
+                            <>
+                              <PaIcon className="h-3 w-3" />
+                              {priceLabel(avatar.price)}
+                            </>
+                          )}
+                        </span>
                       </button>
-                    )}
-                    {balance !== undefined && avatar.price > balance && (
-                      <span className="w-full text-xs text-[#52525b]">
-                        Il te manque {avatar.price - balance} PA.
-                      </span>
-                    )}
-                  </AvatarRow>
-                )
-              })}
+                    </li>
+                  )
+                },
+              )}
             </ul>
           )}
         </section>
-        <p className="text-xs leading-relaxed text-[#52525b]">
-          Les avatars du catalogue sont achetés avec les PA gagnés pendant tes
-          pauses. Un avatar débloqué reste dans ton inventaire.
-        </p>
+        <Dialog
+          open={confirmId !== null}
+          onOpenChange={(open) => {
+            if (!open && !busy) setConfirmId(null)
+          }}
+        >
+          <DialogContent
+            showCloseButton={!busy}
+            className="rounded-3xl bg-[#f4f4f5] text-[#1e1b2e]"
+          >
+            {selected && (
+              <>
+                <DialogTitle>
+                  {selected.price === 0
+                    ? `Débloquer ${selected.name}`
+                    : `Acheter ${selected.name}`}
+                </DialogTitle>
+                <DialogDescription className="space-y-2">
+                  <span className="block">
+                    {selected.price === 0
+                      ? "Cet avatar est gratuit. Confirme pour l'ajouter à ton inventaire."
+                      : `Confirmer l'achat pour ${priceLabel(selected.price)} ?`}
+                  </span>
+                  {missingPoints > 0 && (
+                    <span className="block font-semibold text-red-700">
+                      Il te manque {priceLabel(missingPoints)}.
+                    </span>
+                  )}
+                </DialogDescription>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={controlsDisabled || !selectedAffordable}
+                    className="sessio-button sessio-button-secondary flex-1"
+                    onClick={async () => {
+                      if (await purchase(selected)) setConfirmId(null)
+                    }}
+                  >
+                    Confirmer
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="sessio-button sessio-button-neutral flex-1"
+                    onClick={() => setConfirmId(null)}
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   )

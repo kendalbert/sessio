@@ -55,7 +55,13 @@ test("Sign up with valid name, email, and password", async ({ page }) => {
   await page.goto("/signup")
   await fillForm(page, full_name, email, password, password)
   await page.getByRole("button", { name: "Créer un compte" }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/app$/)
+  await expect(
+    page.getByRole("heading", { name: /^Bonjour Test/ }),
+  ).toBeVisible()
+  expect(
+    await page.evaluate(() => localStorage.getItem("access_token")),
+  ).not.toBeNull()
 })
 
 test("Sign up with invalid email", async ({ page }) => {
@@ -82,8 +88,9 @@ test("Sign up with existing email", async ({ page }) => {
 
   await fillForm(page, fullName, email, password, password)
   await page.getByRole("button", { name: "Créer un compte" }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/app$/)
 
+  await page.evaluate(() => localStorage.removeItem("access_token"))
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password)

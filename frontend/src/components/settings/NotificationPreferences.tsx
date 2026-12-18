@@ -49,7 +49,7 @@ export function NotificationPreferences({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-[#52525b]">
+      <p className="text-sm text-sessio-muted">
         Choisis les types de notifications que tu souhaites recevoir.
       </p>
       <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
@@ -59,12 +59,12 @@ export function NotificationPreferences({ userId }: { userId: string }) {
             className="flex min-h-20 cursor-pointer items-center justify-between gap-4 p-4"
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-[#1e1b2e]">
+              <span className="block text-sm font-semibold text-sessio-ink">
                 {title}
               </span>
               <span
                 id={`notification-pref-${id}`}
-                className="mt-1 block text-xs text-[#52525b]"
+                className="mt-1 block text-xs text-sessio-muted"
               >
                 {description}
               </span>
@@ -81,13 +81,13 @@ export function NotificationPreferences({ userId }: { userId: string }) {
             />
             <span
               aria-hidden="true"
-              className="relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:bg-[#5a4fcf] peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#5a4fcf] motion-reduce:transition-none motion-reduce:after:transition-none"
+              className="relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:bg-sessio-secondary peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sessio-secondary motion-reduce:transition-none motion-reduce:after:transition-none"
             />
           </label>
         ))}
       </div>
       {saved && (
-        <p role="status" className="text-xs text-[#4840a8]">
+        <p role="status" className="text-xs text-sessio-secondary-strong">
           Préférences enregistrées.
         </p>
       )}
@@ -96,7 +96,7 @@ export function NotificationPreferences({ userId }: { userId: string }) {
           {error}
         </p>
       )}
-      <p className="rounded-xl bg-[#ece7f8] p-3 text-xs leading-relaxed text-[#4840a8]">
+      <p className="rounded-xl bg-sessio-secondary-soft p-3 text-xs leading-relaxed text-sessio-secondary-strong">
         Tes choix sont conservés sur cet appareil, pour ton compte. L'envoi des
         push, rappels et e-mails n'est pas encore disponible. Les notifications
         internes restent accessibles depuis la cloche de l'accueil.

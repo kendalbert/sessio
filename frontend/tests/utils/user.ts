@@ -13,7 +13,11 @@ export async function signUpNewUser(
   await page.getByTestId("password-input").fill(password)
   await page.getByTestId("confirm-password-input").fill(password)
   await page.getByRole("button", { name: "Créer un compte" }).click()
-  await page.waitForURL("/login")
+  await page.waitForURL("/app")
+  await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
+  // New accounts are logged in automatically; clear the session for tests
+  // that continue with the unauthenticated password-recovery flow.
+  await page.evaluate(() => localStorage.removeItem("access_token"))
 }
 
 export async function logInUser(page: Page, email: string, password: string) {
@@ -24,10 +28,4 @@ export async function logInUser(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Se connecter" }).click()
   await page.waitForURL("/app")
   await expect(page.getByRole("heading", { name: /^Bonjour .+/ })).toBeVisible()
-}
-
-export async function logOutUser(page: Page) {
-  await page.getByTestId("user-menu").click()
-  await page.getByRole("menuitem", { name: "Log out" }).click()
-  await page.goto("/login")
 }

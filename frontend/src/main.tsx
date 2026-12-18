@@ -8,15 +8,17 @@ import { createRouter, RouterProvider } from "@tanstack/react-router"
 import { AxiosError } from "axios"
 import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
+
 import { client } from "./client/client.gen"
 import { ThemeProvider } from "./components/theme-provider"
 import { Toaster } from "./components/ui/sonner"
 import "./index.css"
+import { clearAccessToken, getAccessToken } from "./lib/auth"
 import { routeTree } from "./routeTree.gen"
 
 client.setConfig({
   baseURL: import.meta.env.VITE_API_URL ?? "",
-  auth: () => localStorage.getItem("access_token") || "",
+  auth: () => getAccessToken() ?? "",
 })
 
 const handleApiError = (error: Error) => {
@@ -24,10 +26,13 @@ const handleApiError = (error: Error) => {
     error instanceof AxiosError &&
     [401, 403].includes(error.response?.status ?? 0)
   ) {
-    localStorage.removeItem("access_token")
-    window.location.href = "/login"
+    clearAccessToken()
+    if (window.location.pathname !== "/login") {
+      window.location.assign("/login")
+    }
   }
 }
+
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: handleApiError,
@@ -38,13 +43,19 @@ const queryClient = new QueryClient({
 })
 
 const router = createRouter({ routeTree })
+
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router
   }
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root")
+if (!rootElement) {
+  throw new Error("Root element not found")
+}
+
+ReactDOM.createRoot(rootElement).render(
   <StrictMode>
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
       <QueryClientProvider client={queryClient}>

@@ -8,12 +8,9 @@ import {
   type UserRegister,
   UsersService,
 } from "@/client"
+import { clearAccessToken, isLoggedIn, setAccessToken } from "@/lib/auth"
 import { handleError } from "@/utils"
 import useCustomToast from "./useCustomToast"
-
-const isLoggedIn = () => {
-  return localStorage.getItem("access_token") !== null
-}
 
 const useAuth = () => {
   const navigate = useNavigate()
@@ -36,18 +33,6 @@ const useAuth = () => {
     showErrorToast(translations[message] ?? message)
   }
 
-  const signUpMutation = useMutation({
-    mutationFn: (data: UserRegister) =>
-      UsersService.registerUser({ body: data }),
-    onSuccess: () => {
-      navigate({ to: "/login" })
-    },
-    onError: handleError.bind(showAuthError),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] })
-    },
-  })
-
   const login = async (data: AccessToken) => {
     const response = await LoginService.loginAccessToken({
       body: data,
@@ -55,7 +40,7 @@ const useAuth = () => {
     // Never reuse another account's cached profile or session data.
     await queryClient.cancelQueries()
     queryClient.removeQueries()
-    localStorage.setItem("access_token", response.data.access_token)
+    setAccessToken(response.data.access_token)
   }
 
   const loginMutation = useMutation({
@@ -66,8 +51,22 @@ const useAuth = () => {
     onError: handleError.bind(showAuthError),
   })
 
+  const signUpMutation = useMutation({
+    mutationFn: async (data: UserRegister) => {
+      await UsersService.registerUser({ body: data })
+      await login({ username: data.email, password: data.password })
+    },
+    onSuccess: () => {
+      navigate({ to: "/app", replace: true })
+    },
+    onError: handleError.bind(showAuthError),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] })
+    },
+  })
+
   const logout = () => {
-    localStorage.removeItem("access_token")
+    clearAccessToken()
     void queryClient.cancelQueries()
     queryClient.clear()
     navigate({ to: "/login", replace: true })
@@ -81,5 +80,4 @@ const useAuth = () => {
   }
 }
 
-export { isLoggedIn }
 export default useAuth

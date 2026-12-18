@@ -1,29 +1,31 @@
 import { AxiosError } from "axios"
 
+type ApiErrorData = {
+  detail?: unknown
+}
+
 function extractErrorMessage(err: Error): string {
   if (err instanceof AxiosError) {
-    const errDetail = (err.response?.data as any)?.detail
+    const errDetail = (err.response?.data as ApiErrorData | undefined)?.detail
     if (Array.isArray(errDetail) && errDetail.length > 0) {
-      return errDetail[0].msg
+      const first: unknown = errDetail[0]
+      if (
+        first &&
+        typeof first === "object" &&
+        "msg" in first &&
+        typeof first.msg === "string"
+      ) {
+        return first.msg
+      }
     }
     if (typeof errDetail === "string") {
       return errDetail
     }
     return err.message
   }
-  return "Something went wrong."
+  return "Une erreur est survenue."
 }
 
 export const handleError = function (this: (msg: string) => void, err: Error) {
-  const errorMessage = extractErrorMessage(err)
-  this(errorMessage)
-}
-
-export const getInitials = (name: string): string => {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase()
+  this(extractErrorMessage(err))
 }

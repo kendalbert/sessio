@@ -47,9 +47,11 @@ export function BreakCalendar({ userId }: { userId: string | undefined }) {
   return (
     <section
       aria-label="Calendrier des pauses actives"
-      className="rounded-3xl border border-[#e4e4e7] bg-white p-3.5 text-[#1e1b2e]"
+      className="rounded-3xl border border-sessio-soft-border bg-white p-3.5 text-sessio-ink"
     >
-      <h2 className="text-sm font-bold text-[#4840a8]">Mes pauses actives</h2>
+      <h2 className="text-sm font-bold text-sessio-secondary-strong">
+        Mes pauses actives
+      </h2>
       <div className="mb-2 mt-1 flex items-center justify-between gap-1">
         <p className="text-base font-extrabold capitalize">
           {monthFormat.format(
@@ -62,7 +64,7 @@ export function BreakCalendar({ userId }: { userId: string | undefined }) {
             aria-label="Mois précédent"
             disabled={!canGoBack}
             onClick={() => setMonth((value) => shiftCalendarMonth(value, -1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#5a4fcf] hover:bg-[#ece7f8] disabled:opacity-30"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-sessio-secondary hover:bg-sessio-secondary-soft disabled:opacity-30"
           >
             <ChevronLeft aria-hidden="true" className="h-5 w-5" />
           </button>
@@ -71,14 +73,14 @@ export function BreakCalendar({ userId }: { userId: string | undefined }) {
             aria-label="Mois suivant"
             disabled={!canGoForward}
             onClick={() => setMonth((value) => shiftCalendarMonth(value, 1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#5a4fcf] hover:bg-[#ece7f8] disabled:opacity-30"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-sessio-secondary hover:bg-sessio-secondary-soft disabled:opacity-30"
           >
             <ChevronRight aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
       </div>
       <div
-        className="grid grid-cols-7 text-center text-xs font-medium text-[#52525b]"
+        className="grid grid-cols-7 text-center text-xs font-medium text-sessio-muted"
         aria-hidden="true"
       >
         {weekdays.map((day) => (
@@ -113,7 +115,7 @@ export function BreakCalendar({ userId }: { userId: string | undefined }) {
                 aria-hidden="true"
                 className={
                   day === today
-                    ? "flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ece7f8] font-bold text-[#5a4fcf]"
+                    ? "flex h-5 min-w-5 items-center justify-center rounded-full bg-sessio-secondary-soft font-bold text-sessio-secondary"
                     : "flex h-5 items-center justify-center"
                 }
               >
@@ -136,8 +138,8 @@ export function BreakCalendar({ userId }: { userId: string | undefined }) {
           )
         })}
       </ol>
-      <div className="mt-2 border-t border-[#e4e4e7] pt-2">
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#52525b]">
+      <div className="mt-2 border-t border-sessio-soft-border pt-2">
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-sessio-muted">
           {categories.map((category) => (
             <li key={category.id} className="flex items-center gap-1.5">
               <span
@@ -149,11 +151,11 @@ export function BreakCalendar({ userId }: { userId: string | undefined }) {
             </li>
           ))}
         </ul>
-        <p role="status" className="mt-2 text-xs text-[#52525b]">
+        <p role="status" className="mt-2 text-xs text-sessio-muted">
           {records.length} pause{records.length === 1 ? "" : "s"} enregistrée
           {records.length === 1 ? "" : "s"} ce mois-ci.
         </p>
-        <p className="mt-1 text-[11px] text-[#52525b]">
+        <p className="mt-1 text-[11px] text-sessio-muted">
           Historique local à ce navigateur, depuis l’ajout du calendrier (dates
           UTC).
         </p>

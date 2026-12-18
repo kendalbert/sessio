@@ -6,7 +6,6 @@ from app.api.routes import (
     bodyparts,
     coins,
     feedback,
-    items,
     login,
     notifications,
     policies,
@@ -22,7 +21,6 @@ api_router = APIRouter()
 api_router.include_router(login.router)
 api_router.include_router(users.router)
 api_router.include_router(utils.router)
-api_router.include_router(items.router)
 
 api_router.include_router(feedback.router)
 api_router.include_router(bodyparts.router)

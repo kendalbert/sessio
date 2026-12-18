@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 import { BadgesService, StatisticsService } from "@/client"
+import { getAccessToken } from "@/lib/auth"
 
 // The five panels stay mounted. Loading is independent of the selected tab.
 const cacheOptions = {
@@ -49,7 +50,7 @@ function sessionId() {
 export function useUsageReporting(userId: string | undefined) {
   const queryClient = useQueryClient()
   useEffect(() => {
-    const token = localStorage.getItem("access_token")
+    const token = getAccessToken()
     if (!userId || !token) return
     let id = sessionId()
     let elapsedMs = 0
@@ -59,8 +60,7 @@ export function useUsageReporting(userId: string | undefined) {
     let busy = false
     let disposed = false
     const controller = new AbortController()
-    const sameSession = () =>
-      !disposed && localStorage.getItem("access_token") === token
+    const sameSession = () => !disposed && getAccessToken() === token
 
     const sample = () => {
       const now = performance.now()

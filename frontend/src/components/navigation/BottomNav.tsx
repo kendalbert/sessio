@@ -1,9 +1,14 @@
+import { useQuery } from "@tanstack/react-query"
 import { Home, Play, Settings, TrendingUp } from "lucide-react"
+import { AvatarsService } from "@/client"
+import { AvatarPortrait } from "@/components/avatar/AvatarPortrait"
+import { resolveAvatarTextureUrl } from "@/lib/avatarSprites"
 import { type PageId, tabs } from "./tabs"
 
 type BottomNavProps = {
   activePage: PageId
   onSelect: (page: PageId) => void
+  currentAvatarId?: string
 }
 
 const icons = {
@@ -13,7 +18,26 @@ const icons = {
   settings: Settings,
 }
 
-export function BottomNav({ activePage, onSelect }: BottomNavProps) {
+export function BottomNav({
+  activePage,
+  onSelect,
+  currentAvatarId,
+}: BottomNavProps) {
+  const { data: catalog } = useQuery({
+    queryKey: ["avatars", "catalog"],
+    queryFn: async ({ signal }) =>
+      (await AvatarsService.readAvatars({ signal })).data,
+    enabled: !!currentAvatarId,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
+  const currentAvatar = (catalog ?? []).find(
+    (avatar) => avatar.id === currentAvatarId,
+  )
+  const avatarTexture = currentAvatar
+    ? resolveAvatarTextureUrl(currentAvatar.texture_url)
+    : null
   return (
     <div className="sessio-nav-area">
       <nav
@@ -33,10 +57,10 @@ export function BottomNav({ activePage, onSelect }: BottomNavProps) {
               aria-current={isActive ? "page" : undefined}
               aria-controls={`sessio-panel-${id}`}
               onClick={() => onSelect(id)}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-[#1e1b2e] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5a4fcf] ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-sessio-ink transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sessio-secondary ${
                 isActive
-                  ? "border-[#8c84d8] bg-[#e6e1f5]"
-                  : "border-transparent hover:bg-white/60 hover:text-[#5a4fcf]"
+                  ? "border-sessio-lilac bg-[#e6e1f5]"
+                  : "border-transparent hover:bg-white/60 hover:text-sessio-secondary"
               }`}
             >
               {Icon ? (
@@ -45,11 +69,12 @@ export function BottomNav({ activePage, onSelect }: BottomNavProps) {
                   className={`h-5 w-5 ${id === "active-pause" ? "fill-current" : ""}`}
                 />
               ) : (
-                <img
-                  src="/assets/images/basique.svg"
-                  alt=""
-                  className="h-7 w-7 object-contain"
-                />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ece7f8]">
+                  <AvatarPortrait
+                    textureUrl={avatarTexture}
+                    className="h-7 w-7"
+                  />
+                </span>
               )}
             </button>
           )

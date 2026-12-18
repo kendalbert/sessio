@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import EmailStr
-from sqlalchemy import JSON, DateTime, Index, event, insert, select, text, update
+from sqlalchemy import DateTime, Index, Text, event, insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Field, Relationship, SQLModel, col
 
@@ -66,35 +66,6 @@ class UsersPublic(SQLModel):
     count: int
 
 
-# Shared properties
-class ItemBase(SQLModel):
-    title: str = Field(min_length=1, max_length=255)
-    description: str | None = Field(default=None, max_length=255)
-
-
-# Properties to receive on item creation
-class ItemCreate(ItemBase):
-    pass
-
-
-# Properties to receive on item update
-class ItemUpdate(SQLModel):
-    title: str | None = Field(default=None, min_length=1, max_length=255)
-    description: str | None = Field(default=None, max_length=255)
-
-
-# Properties to return via API, id is always required
-class ItemPublic(ItemBase):
-    id: uuid.UUID
-    owner_id: uuid.UUID
-    created_at: datetime | None = None
-
-
-class ItemsPublic(SQLModel):
-    data: list[ItemPublic]
-    count: int
-
-
 # Generic message
 class Message(SQLModel):
     message: str
@@ -147,19 +118,6 @@ class User(UserBase, table=True):
         back_populates="user", cascade_delete=True
     )
 
-    # temporary
-    items: list[Item] = Relationship(back_populates="owner", cascade_delete=True)
-
-
-# Database model, database table inferred from class name
-class Item(ItemBase, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    created_at: datetime | None = Field(default_factory=get_datetime_utc)
-    owner_id: uuid.UUID = Field(
-        foreign_key="user.id", nullable=False, ondelete="CASCADE"
-    )
-    owner: User | None = Relationship(back_populates="items")
-
 
 # Database model for bodyparts
 class BodyPart(SQLModel, table=True):
@@ -197,7 +155,7 @@ class Movement(SQLModel, table=True):
     __tablename__ = "movements"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    animation: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
+    animation: str = Field(default="", sa_type=Text)
     name: str = Field(max_length=30)
     description: str | None = Field(default=None, max_length=200)
 
@@ -205,7 +163,6 @@ class Movement(SQLModel, table=True):
     posture: str | None = Field(default=None, max_length=30)
     intensity: str | None = Field(default=None, max_length=30)
     goal: str | None = Field(default=None, max_length=30)
-    is_validated: bool = Field(default=False)
 
     environments: list[MovementEnvironment] = Relationship(
         back_populates="movement", cascade_delete=True
