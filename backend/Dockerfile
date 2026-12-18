@@ -32,6 +32,14 @@ ENV UV_COMPILE_BYTECODE=1
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#caching
 ENV UV_LINK_MODE=copy
 
+# Keep dependency downloads resilient on slow or unstable VPS networks.
+ENV UV_HTTP_TIMEOUT=300 \
+    UV_HTTP_RETRIES=5 \
+    UV_CONCURRENT_DOWNLOADS=4
+
+# Optional PyPI-compatible mirror, e.g. https://pypi.org/simple
+ARG UV_INDEX_URL=
+
 WORKDIR /app/
 
 # Place executables in the environment at the front of the path
@@ -44,6 +52,7 @@ COPY pyproject.toml /app/pyproject.toml
 COPY backend/pyproject.toml /app/backend/pyproject.toml
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=.,target=/source \
+    if [ -z "${UV_INDEX_URL:-}" ]; then unset UV_INDEX_URL; fi && \
     if [ -f /source/uv.lock ]; then cp /source/uv.lock /app/uv.lock; uv lock --check; else uv lock; fi && \
     uv sync --frozen --no-install-workspace --package app
 
@@ -57,6 +66,7 @@ COPY --from=frontend-build /app/backend/app/frontend /app/backend/app/frontend
 
 # Sync against the lock already copied/generated above.
 RUN --mount=type=cache,target=/root/.cache/uv \
+    if [ -z "${UV_INDEX_URL:-}" ]; then unset UV_INDEX_URL; fi && \
     uv sync --frozen --package app
 
 WORKDIR /app/backend/

@@ -73,6 +73,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        UV_INDEX_URL: ${UV_INDEX_URL:-} # give custom mirror to uv if download timeouts
     labels:
       # Enable Traefik for this service
       - traefik.enable=true
