@@ -6,7 +6,6 @@ import { PaIcon } from "@/components/shared/PaIcon"
 import type { ActiveRoomSession } from "@/hooks/useActiveRoom"
 
 const primary = "sessio-button sessio-button-primary h-12 w-full px-5 shadow-sm"
-const secondary = "sessio-button sessio-button-neutral w-full"
 
 export function ActivePausePage({
   userId,
@@ -46,8 +45,8 @@ export function ActivePausePage({
     }
   }
   return (
-    <div className="flex min-h-full w-full justify-center bg-sessio-bg px-4 pt-6 pb-6 text-sessio-ink">
-      <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex min-h-full w-full justify-center bg-sessio-bg px-4 pt-4 pb-4 text-sessio-ink">
+      <div className="flex w-full max-w-sm flex-col gap-3">
         {error && (
           <p
             role="alert"
@@ -66,18 +65,36 @@ export function ActivePausePage({
         )}
         {room ? (
           <>
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#f8d7e6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b8326a]">
-                {mode === "solo" ? "Mode solo" : "Mode collectif"}
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <button
+                  type="button"
+                  className="sessio-button sessio-button-neutral min-h-0 shrink-0 px-3 py-1.5 text-xs"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      room.status !== "running" ||
+                      window.confirm("Quitter la séance en cours ?")
+                    )
+                      void session.leave()
+                  }}
+                >
+                  Quitter
+                </button>
+                <span className="rounded-full bg-[#f8d7e6] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#b8326a]">
+                  {mode === "solo" ? "Mode solo" : "Mode collectif"}
+                </span>
+              </div>
               <span className="text-xs font-semibold text-sessio-muted">
                 {room.status === "waiting" ? "En attente" : "Séance en cours"}
               </span>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight">
-              {mode === "solo" ? "Pause active" : `Salle ${room.code}`}
+              {mode === "solo" || room.status !== "waiting"
+                ? "Pause active"
+                : `Salle ${room.code}`}
             </h1>
-            {mode === "group" && (
+            {mode === "group" && room.status === "waiting" && (
               <section className="rounded-2xl bg-sessio-secondary-soft p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase">
@@ -110,36 +127,40 @@ export function ActivePausePage({
                 )}
               </section>
             )}
-            <section>
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-sessio-subtle">
-                Participants ({room.participant_count})
-              </h2>
-              <div className="space-y-2 rounded-3xl bg-sessio-accent p-3.5">
-                {room.participants.map((p) => (
-                  <div
-                    key={p.user_id}
-                    className="flex items-center gap-3 rounded-2xl bg-white p-3"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7d9e8] font-bold">
-                      {p.full_name?.trim().slice(0, 1).toUpperCase() || "?"}
+            {mode === "group" && room.status === "waiting" && (
+              <section>
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-sessio-subtle">
+                  Participants ({room.participant_count})
+                </h2>
+                <div className="space-y-2 rounded-3xl bg-sessio-accent p-3.5">
+                  {room.participants.map((p) => (
+                    <div
+                      key={p.user_id}
+                      className="flex items-center gap-3 rounded-2xl bg-white p-3"
+                    >
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7d9e8] font-bold">
+                        {p.full_name?.trim().slice(0, 1).toUpperCase() || "?"}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-bold">
+                          {p.full_name || "Participant"}
+                        </p>
+                        <p className="text-xs text-sessio-secondary">
+                          {[
+                            p.user_id === userId ? "Moi" : "",
+                            p.user_id === room.host_user_id
+                              ? "Organisateur"
+                              : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "Membre"}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="break-words text-sm font-bold">
-                        {p.full_name || "Participant"}
-                      </p>
-                      <p className="text-xs text-sessio-secondary">
-                        {[
-                          p.user_id === userId ? "Moi" : "",
-                          p.user_id === room.host_user_id ? "Organisateur" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") || "Membre"}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </section>
+            )}
             {room.status === "waiting" ? (
               isHost ? (
                 <RoomConfiguration
@@ -165,29 +186,10 @@ export function ActivePausePage({
                 room={room}
                 busy={busy}
                 isHost={isHost}
+                showNames={mode === "group"}
                 onSkip={session.skip}
               />
             )}
-            <button
-              type="button"
-              className={secondary}
-              disabled={busy}
-              onClick={() => {
-                if (
-                  room.status !== "running" ||
-                  window.confirm("Quitter la séance en cours ?")
-                )
-                  void session.leave()
-              }}
-            >
-              {isHost && mode === "group"
-                ? "Fermer la salle"
-                : "Quitter la séance"}
-            </button>
-            <p className="text-xs text-sessio-muted">
-              Synchronisation automatique toutes les 2 secondes environ pendant
-              la séance ou l’attente.
-            </p>
           </>
         ) : summary ? (
           <>
